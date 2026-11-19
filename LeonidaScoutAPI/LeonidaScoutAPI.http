@@ -1,0 +1,6 @@
+@LeonidaScoutAPI_HostAddress = http://localhost:5246
+
+GET {{LeonidaScoutAPI_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
