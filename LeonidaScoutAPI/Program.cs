@@ -1,4 +1,5 @@
 using LeonidaScoutAPI.Data;
+using LeonidaScoutAPI.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 
@@ -17,6 +18,8 @@ public class Program
 
         builder.Services.AddControllers();
         builder.Services.AddSqlite<LeonidaScoutContext>(connectionString);
+        builder.Services.AddScoped<IRegionRepository, RegionRepository>();
+        builder.Services.AddScoped<IPlaceRepository, PlaceRepository>();
         // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
         builder.Services.AddOpenApi();
 

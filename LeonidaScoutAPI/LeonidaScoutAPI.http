@@ -1,3 +1,41 @@
 @LeonidaScoutAPI_HostAddress = http://localhost:5246
 
-###
+### All regions
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/regions
+Accept: application/json
+
+### One region
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/regions/vice-city
+Accept: application/json
+
+### Region that doesn't exist (404)
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/regions/liberty-city
+Accept: application/json
+
+### Places in Vice City, first page of 20
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/places?region=vice-city&limit=20&offset=0
+Accept: application/json
+
+### Second page
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/places?region=vice-city&limit=20&offset=20
+Accept: application/json
+
+### Only businesses
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/places?category=Business
+Accept: application/json
+
+### Search by name
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/places?search=hotel
+Accept: application/json
+
+### Limit too big (400)
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/places?limit=1000
+Accept: application/json
+
+### One place
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/places/1
+Accept: application/json
+
+### Place that doesn't exist (404)
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/places/99999
+Accept: application/json
