@@ -2,7 +2,7 @@
 
 A web service for GTA VI players to share what they find in the game. Players post discoveries (collectibles, secrets, rare cars, hidden places) with a photo or video as proof, rate other people's posts, and keep track of their progress in each region of the map.
 
-SD4 Service Oriented Architecture  CA2, DkIT 2026/27.
+SD4 Service Oriented Architecture, CA2 (DkIT 2026/27).
 
 Fan project, not connected to Rockstar Games or Take-Two Interactive.
 
