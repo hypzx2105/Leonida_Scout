@@ -5,7 +5,7 @@
         <Nullable>enable</Nullable>
         <ImplicitUsings>enable</ImplicitUsings>
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
-        <!-- don't warn about missing XML comments on every model and DTO -->
+        <!-- no warnings for classes without XML comments -->
         <NoWarn>$(NoWarn);1591</NoWarn>
     </PropertyGroup>
 
@@ -20,7 +20,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <!-- the seed file has to be next to the dll so SeedData can read it -->
+        <!-- copy the seed file to the output folder -->
         <Content Update="SeedData\landmarks.json">
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         </Content>

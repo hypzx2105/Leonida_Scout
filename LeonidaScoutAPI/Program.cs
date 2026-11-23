@@ -22,7 +22,7 @@ public class Program
 
         var app = builder.Build();
 
-        // Create/update the database and load the regions and places the first time the app runs
+        // apply the migrations and seed the database
         using (var scope = app.Services.CreateScope())
         {
             var services = scope.ServiceProvider;
@@ -46,7 +46,6 @@ public class Program
         app.UseHttpsRedirection();
 
         app.UseAuthorization();
-
 
         app.MapControllers();
 

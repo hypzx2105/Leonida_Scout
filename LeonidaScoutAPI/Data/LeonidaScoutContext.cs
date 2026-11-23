@@ -14,7 +14,7 @@ public class LeonidaScoutContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        // saves the category as text ("Business") instead of a number so the table is easier to read
+        // store the category as text instead of a number
         modelBuilder.Entity<Place>()
             .Property(p => p.Category)
             .HasConversion<string>();

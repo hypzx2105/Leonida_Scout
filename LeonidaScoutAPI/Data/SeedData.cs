@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace LeonidaScoutAPI.Data;
 
-// Based on "Seed the database" from the Microsoft Learn MVC tutorial (part 5):
+// Seeding based on the Microsoft Learn MVC tutorial (part 5):
 // https://learn.microsoft.com/en-us/aspnet/core/tutorials/first-mvc-app/working-with-sql
 public static class SeedData
 {
@@ -13,10 +13,10 @@ public static class SeedData
         using var context = new LeonidaScoutContext(
             serviceProvider.GetRequiredService<DbContextOptions<LeonidaScoutContext>>());
 
-        // Look for any regions
+        // only seed once
         if (context.Regions.Any())
         {
-            return;  
+            return;
         }
 
         var regions = new List<Region>
@@ -60,8 +60,7 @@ public static class SeedData
         context.SaveChanges();
     }
 
-    // Reads the GTADB landmarks file (CC BY 4.0, gtadb.org and contributors).
-    // Each entry looks like: "L1": ["Name, Area, District", [x, y], ..., [tags], ...]
+    // reads the GTADB landmarks file (CC BY 4.0) and keeps the places that have a name
     private static List<Place> LoadPlaces(List<Region> regions)
     {
         var path = Path.Combine(AppContext.BaseDirectory, "SeedData", "landmarks.json");
@@ -75,13 +74,13 @@ public static class SeedData
             var position = values[1];
             var tags = values[6].EnumerateArray().Select(t => t.GetString() ?? string.Empty).ToList();
 
-            // skip places with no position on the map, or that were demolished
+            // skip places with no position or that were demolished
             if (position.GetArrayLength() < 2 || tags.Contains("demolished"))
             {
                 continue;
             }
 
-            // address is "Name, Area, District". A "?" means the name isn't known yet, so skip it
+            // the first part of the address is the name, "?" means it has no name yet
             var parts = address.Split(',', StringSplitOptions.TrimEntries);
             var name = parts[0];
             if (name == string.Empty || name.Contains('?'))
@@ -127,7 +126,7 @@ public static class SeedData
         return PlaceCategory.Landmark;
     }
 
-    // The region whose centre is closest to the point (straight line distance)
+    // region with the closest centre point
     public static Region GetClosestRegion(List<Region> regions, double x, double y)
     {
         return regions
