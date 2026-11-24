@@ -23,7 +23,7 @@ public class UsersController : ControllerBase
     [HttpGet("me")]
     [Authorize]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status401Unauthorized)]
     public async Task<ActionResult<UserDto>> GetMe()
     {
         // user id is in the token
@@ -32,7 +32,7 @@ public class UsersController : ControllerBase
 
         if (user == null)
         {
-            return NotFound();
+            return NotFound(ErrorDto.Create(StatusCodes.Status404NotFound, "This account doesn't exist anymore."));
         }
 
         return new UserDto
@@ -50,14 +50,14 @@ public class UsersController : ControllerBase
     /// </summary>
     [HttpGet("{username}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ProfileDto>> GetProfile(string username)
     {
         var user = await _userRepository.GetByUsernameAsync(username);
 
         if (user == null)
         {
-            return NotFound();
+            return NotFound(ErrorDto.Create(StatusCodes.Status404NotFound, $"No player called '{username}'."));
         }
 
         return new ProfileDto
