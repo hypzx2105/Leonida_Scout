@@ -8,15 +8,15 @@ Accept: application/json
 GET {{LeonidaScoutAPI_HostAddress}}/api/v1/regions/vice-city
 Accept: application/json
 
-### Region that doesn't exist (404)
+### Wrong region (404)
 GET {{LeonidaScoutAPI_HostAddress}}/api/v1/regions/liberty-city
 Accept: application/json
 
-### Places in Vice City, first page of 20
+### Vice City places, page 1
 GET {{LeonidaScoutAPI_HostAddress}}/api/v1/places?region=vice-city&limit=20&offset=0
 Accept: application/json
 
-### Second page
+### Vice City places, page 2
 GET {{LeonidaScoutAPI_HostAddress}}/api/v1/places?region=vice-city&limit=20&offset=20
 Accept: application/json
 
@@ -24,7 +24,7 @@ Accept: application/json
 GET {{LeonidaScoutAPI_HostAddress}}/api/v1/places?category=Business
 Accept: application/json
 
-### Search by name
+### Search hotels
 GET {{LeonidaScoutAPI_HostAddress}}/api/v1/places?search=hotel
 Accept: application/json
 
@@ -36,6 +36,69 @@ Accept: application/json
 GET {{LeonidaScoutAPI_HostAddress}}/api/v1/places/1
 Accept: application/json
 
-### Place that doesn't exist (404)
+### Wrong place id (404)
 GET {{LeonidaScoutAPI_HostAddress}}/api/v1/places/99999
+Accept: application/json
+
+### Register
+POST {{LeonidaScoutAPI_HostAddress}}/api/v1/auth/register
+Content-Type: application/json
+
+{
+  "username": "player_one",
+  "email": "player1@test.com",
+  "password": "Password123"
+}
+
+### Register same email (409)
+POST {{LeonidaScoutAPI_HostAddress}}/api/v1/auth/register
+Content-Type: application/json
+
+{
+  "username": "player_two",
+  "email": "player1@test.com",
+  "password": "Password123"
+}
+
+### Register bad data (400)
+POST {{LeonidaScoutAPI_HostAddress}}/api/v1/auth/register
+Content-Type: application/json
+
+{
+  "username": "x",
+  "email": "not-an-email",
+  "password": "123"
+}
+
+### Login (saves the token)
+POST {{LeonidaScoutAPI_HostAddress}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "player1@test.com",
+  "password": "Password123"
+}
+
+> {%
+    client.global.set("token", response.body.token);
+%}
+
+### Wrong password (401)
+POST {{LeonidaScoutAPI_HostAddress}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "player1@test.com",
+  "password": "WrongPassword"
+}
+
+### Me (run login first)
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/users/me
+Authorization: Bearer {{token}}
+
+### Me without token (401)
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/users/me
+
+### Public profile
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/users/player_one
 Accept: application/json
