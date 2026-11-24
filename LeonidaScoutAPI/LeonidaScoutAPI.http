@@ -1,44 +1,6 @@
 @LeonidaScoutAPI_HostAddress = http://localhost:5246
 
-### All regions
-GET {{LeonidaScoutAPI_HostAddress}}/api/v1/regions
-Accept: application/json
-
-### One region
-GET {{LeonidaScoutAPI_HostAddress}}/api/v1/regions/vice-city
-Accept: application/json
-
-### Wrong region (404)
-GET {{LeonidaScoutAPI_HostAddress}}/api/v1/regions/liberty-city
-Accept: application/json
-
-### Vice City places, page 1
-GET {{LeonidaScoutAPI_HostAddress}}/api/v1/places?region=vice-city&limit=20&offset=0
-Accept: application/json
-
-### Vice City places, page 2
-GET {{LeonidaScoutAPI_HostAddress}}/api/v1/places?region=vice-city&limit=20&offset=20
-Accept: application/json
-
-### Only businesses
-GET {{LeonidaScoutAPI_HostAddress}}/api/v1/places?category=Business
-Accept: application/json
-
-### Search hotels
-GET {{LeonidaScoutAPI_HostAddress}}/api/v1/places?search=hotel
-Accept: application/json
-
-### Limit too big (400)
-GET {{LeonidaScoutAPI_HostAddress}}/api/v1/places?limit=1000
-Accept: application/json
-
-### One place
-GET {{LeonidaScoutAPI_HostAddress}}/api/v1/places/1
-Accept: application/json
-
-### Wrong place id (404)
-GET {{LeonidaScoutAPI_HostAddress}}/api/v1/places/99999
-Accept: application/json
+# Run "Login" first, the map requests need the token or the API key
 
 ### Register
 POST {{LeonidaScoutAPI_HostAddress}}/api/v1/auth/register
@@ -92,7 +54,16 @@ Content-Type: application/json
   "password": "WrongPassword"
 }
 
-### Me (run login first)
+### Admin login
+POST {{LeonidaScoutAPI_HostAddress}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@leonidascout.dev",
+  "password": "AdminPass123"
+}
+
+### Me
 GET {{LeonidaScoutAPI_HostAddress}}/api/v1/users/me
 Authorization: Bearer {{token}}
 
@@ -102,6 +73,83 @@ GET {{LeonidaScoutAPI_HostAddress}}/api/v1/users/me
 ### Public profile
 GET {{LeonidaScoutAPI_HostAddress}}/api/v1/users/player_one
 Accept: application/json
+
+### Create an API key (saves the key)
+POST {{LeonidaScoutAPI_HostAddress}}/api/v1/api-keys
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "My test key"
+}
+
+> {%
+    client.global.set("apiKey", response.body.key);
+    client.global.set("apiKeyId", response.body.id);
+%}
+
+### My API keys
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/api-keys
+Authorization: Bearer {{token}}
+
+### All regions (with the API key)
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/regions
+X-Api-Key: {{apiKey}}
+
+### All regions (with the token)
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/regions
+Authorization: Bearer {{token}}
+
+### Regions with no key or token (401)
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/regions
+
+### Regions with a fake key (401)
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/regions
+X-Api-Key: ls_fake
+
+### One region
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/regions/vice-city
+X-Api-Key: {{apiKey}}
+
+### Wrong region (404)
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/regions/liberty-city
+X-Api-Key: {{apiKey}}
+
+### Vice City places, page 1
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/places?region=vice-city&limit=20&offset=0
+X-Api-Key: {{apiKey}}
+
+### Vice City places, page 2
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/places?region=vice-city&limit=20&offset=20
+X-Api-Key: {{apiKey}}
+
+### Only businesses
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/places?category=Business
+X-Api-Key: {{apiKey}}
+
+### Search hotels
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/places?search=hotel
+X-Api-Key: {{apiKey}}
+
+### Limit too big (400)
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/places?limit=1000
+X-Api-Key: {{apiKey}}
+
+### One place
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/places/1
+X-Api-Key: {{apiKey}}
+
+### Wrong place id (404)
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/places/99999
+X-Api-Key: {{apiKey}}
+
+### Revoke the key
+DELETE {{LeonidaScoutAPI_HostAddress}}/api/v1/api-keys/{{apiKeyId}}
+Authorization: Bearer {{token}}
+
+### Regions with the revoked key (401)
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/regions
+X-Api-Key: {{apiKey}}
 
 ### Unknown url (404 in the error format)
 GET {{LeonidaScoutAPI_HostAddress}}/api/v1/nothing-here
