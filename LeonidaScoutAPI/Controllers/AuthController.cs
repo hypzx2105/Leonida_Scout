@@ -27,20 +27,20 @@ public class AuthController : ControllerBase
     /// </summary>
     [HttpPost("register")]
     [ProducesResponseType(typeof(AuthResponseDto), StatusCodes.Status201Created)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status409Conflict)]
     public async Task<ActionResult<AuthResponseDto>> Register(RegisterDto dto)
     {
         var email = dto.Email.Trim().ToLower();
 
         if (await _userRepository.EmailExistsAsync(email))
         {
-            return Conflict("An account with this email already exists.");
+            return Conflict(ErrorDto.Create(StatusCodes.Status409Conflict, "An account with this email already exists."));
         }
 
         if (await _userRepository.UsernameExistsAsync(dto.Username))
         {
-            return Conflict("This username is already taken.");
+            return Conflict(ErrorDto.Create(StatusCodes.Status409Conflict, "This username is already taken."));
         }
 
         var user = new User
@@ -62,8 +62,8 @@ public class AuthController : ControllerBase
     /// </summary>
     [HttpPost("login")]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status401Unauthorized)]
     public async Task<ActionResult<AuthResponseDto>> Login(LoginDto dto)
     {
         var user = await _userRepository.GetByEmailAsync(dto.Email.Trim());
@@ -72,7 +72,7 @@ public class AuthController : ControllerBase
         if (user == null ||
             _passwordHasher.VerifyHashedPassword(user, user.PasswordHash, dto.Password) == PasswordVerificationResult.Failed)
         {
-            return Unauthorized("Wrong email or password.");
+            return Unauthorized(ErrorDto.Create(StatusCodes.Status401Unauthorized, "Wrong email or password."));
         }
 
         return _tokenService.CreateToken(user);

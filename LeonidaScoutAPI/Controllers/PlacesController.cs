@@ -20,7 +20,7 @@ public class PlacesController : ControllerBase
     /// </summary>
     [HttpGet]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<PagedResultDto<PlaceDto>>> GetPlaces([FromQuery] PlaceQueryDto query)
     {
         return await _placeRepository.GetPlacesAsync(query);
@@ -31,14 +31,14 @@ public class PlacesController : ControllerBase
     /// </summary>
     [HttpGet("{id:int}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<PlaceDto>> GetPlace(int id)
     {
         var place = await _placeRepository.GetByIdAsync(id);
 
         if (place == null)
         {
-            return NotFound();
+            return NotFound(ErrorDto.Create(StatusCodes.Status404NotFound, $"No place with the id {id}."));
         }
 
         return place;

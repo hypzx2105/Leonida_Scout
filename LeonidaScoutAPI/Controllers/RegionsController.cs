@@ -30,14 +30,14 @@ public class RegionsController : ControllerBase
     /// </summary>
     [HttpGet("{slug}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<RegionDto>> GetRegion(string slug)
     {
         var region = await _regionRepository.GetBySlugAsync(slug);
 
         if (region == null)
         {
-            return NotFound();
+            return NotFound(ErrorDto.Create(StatusCodes.Status404NotFound, $"No region with the slug '{slug}'."));
         }
 
         return region;
