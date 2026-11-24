@@ -102,3 +102,7 @@ GET {{LeonidaScoutAPI_HostAddress}}/api/v1/users/me
 ### Public profile
 GET {{LeonidaScoutAPI_HostAddress}}/api/v1/users/player_one
 Accept: application/json
+
+### Unknown url (404 in the error format)
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/nothing-here
+Accept: application/json
