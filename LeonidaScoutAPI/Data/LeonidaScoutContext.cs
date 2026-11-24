@@ -1,0 +1,31 @@
+using LeonidaScoutAPI.Models;
+using Microsoft.EntityFrameworkCore;
+
+namespace LeonidaScoutAPI.Data;
+
+public class LeonidaScoutContext : DbContext
+{
+    public LeonidaScoutContext(DbContextOptions<LeonidaScoutContext> options) : base(options)
+    {
+    }
+
+    public DbSet<Region> Regions { get; set; } = null!;
+    public DbSet<Place> Places { get; set; } = null!;
+    public DbSet<User> Users { get; set; } = null!;
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        // enums saved as text
+        modelBuilder.Entity<Place>()
+            .Property(p => p.Category)
+            .HasConversion<string>();
+
+        modelBuilder.Entity<User>()
+            .Property(u => u.Role)
+            .HasConversion<string>();
+
+        // email and username must be unique
+        modelBuilder.Entity<User>().HasIndex(u => u.Email).IsUnique();
+        modelBuilder.Entity<User>().HasIndex(u => u.Username).IsUnique();
+    }
+}
