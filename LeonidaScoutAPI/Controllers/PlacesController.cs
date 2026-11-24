@@ -16,7 +16,7 @@ public class PlacesController : ControllerBase
     }
 
     /// <summary>
-    /// Gets the places on the map. Can filter by region, category or name, and uses limit/offset paging.
+    /// Get places, with filters and paging
     /// </summary>
     [HttpGet]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -27,7 +27,7 @@ public class PlacesController : ControllerBase
     }
 
     /// <summary>
-    /// Gets one place by its id.
+    /// Get a place by id
     /// </summary>
     [HttpGet("{id:int}")]
     [ProducesResponseType(StatusCodes.Status200OK)]

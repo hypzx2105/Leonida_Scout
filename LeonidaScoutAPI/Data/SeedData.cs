@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace LeonidaScoutAPI.Data;
 
-// Seeding based on the Microsoft Learn MVC tutorial (part 5):
+// seeding based on the MS Learn MVC tutorial (part 5):
 // https://learn.microsoft.com/en-us/aspnet/core/tutorials/first-mvc-app/working-with-sql
 public static class SeedData
 {
@@ -60,7 +60,7 @@ public static class SeedData
         context.SaveChanges();
     }
 
-    // reads the GTADB landmarks file (CC BY 4.0) and keeps the places that have a name
+    // load the places from the GTADB landmarks file (CC BY 4.0)
     private static List<Place> LoadPlaces(List<Region> regions)
     {
         var path = Path.Combine(AppContext.BaseDirectory, "SeedData", "landmarks.json");
@@ -74,13 +74,13 @@ public static class SeedData
             var position = values[1];
             var tags = values[6].EnumerateArray().Select(t => t.GetString() ?? string.Empty).ToList();
 
-            // skip places with no position or that were demolished
+            // skip if no position or demolished
             if (position.GetArrayLength() < 2 || tags.Contains("demolished"))
             {
                 continue;
             }
 
-            // the first part of the address is the name, "?" means it has no name yet
+            // first part is the name, "?" = no name yet
             var parts = address.Split(',', StringSplitOptions.TrimEntries);
             var name = parts[0];
             if (name == string.Empty || name.Contains('?'))
@@ -126,7 +126,7 @@ public static class SeedData
         return PlaceCategory.Landmark;
     }
 
-    // region with the closest centre point
+    // closest region centre to the point
     public static Region GetClosestRegion(List<Region> regions, double x, double y)
     {
         return regions

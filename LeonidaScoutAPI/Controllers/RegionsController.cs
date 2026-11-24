@@ -16,7 +16,7 @@ public class RegionsController : ControllerBase
     }
 
     /// <summary>
-    /// Gets the 6 regions of Leonida and how many places each one has.
+    /// Get all regions
     /// </summary>
     [HttpGet]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -26,7 +26,7 @@ public class RegionsController : ControllerBase
     }
 
     /// <summary>
-    /// Gets one region by its slug, e.g. vice-city.
+    /// Get a region by slug
     /// </summary>
     [HttpGet("{slug}")]
     [ProducesResponseType(StatusCodes.Status200OK)]

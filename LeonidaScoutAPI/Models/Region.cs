@@ -8,7 +8,7 @@ public class Region
     public string? Description { get; set; }
     public string Colour { get; set; } = string.Empty;
 
-    // centre point of the region on the GTADB map
+    // centre point (GTADB coords)
     public double CentreX { get; set; }
     public double CentreY { get; set; }
 
