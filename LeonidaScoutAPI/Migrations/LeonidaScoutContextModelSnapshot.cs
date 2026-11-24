@@ -17,6 +17,46 @@ namespace LeonidaScoutAPI.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.12");
 
+            modelBuilder.Entity("LeonidaScoutAPI.Models.ApiKey", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("KeyHash")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("LastUsedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Prefix")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("RevokedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("KeyHash")
+                        .IsUnique();
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("ApiKeys");
+                });
+
             modelBuilder.Entity("LeonidaScoutAPI.Models.Place", b =>
                 {
                     b.Property<int>("Id")
@@ -122,6 +162,17 @@ namespace LeonidaScoutAPI.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("LeonidaScoutAPI.Models.ApiKey", b =>
+                {
+                    b.HasOne("LeonidaScoutAPI.Models.User", "User")
+                        .WithMany("ApiKeys")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("LeonidaScoutAPI.Models.Place", b =>
                 {
                     b.HasOne("LeonidaScoutAPI.Models.Region", "Region")
@@ -136,6 +187,11 @@ namespace LeonidaScoutAPI.Migrations
             modelBuilder.Entity("LeonidaScoutAPI.Models.Region", b =>
                 {
                     b.Navigation("Places");
+                });
+
+            modelBuilder.Entity("LeonidaScoutAPI.Models.User", b =>
+                {
+                    b.Navigation("ApiKeys");
                 });
 #pragma warning restore 612, 618
         }
