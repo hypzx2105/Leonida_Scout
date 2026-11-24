@@ -1,5 +1,6 @@
 using System.Text.Json;
 using LeonidaScoutAPI.Models;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace LeonidaScoutAPI.Data;
@@ -13,7 +14,9 @@ public static class SeedData
         using var context = new LeonidaScoutContext(
             serviceProvider.GetRequiredService<DbContextOptions<LeonidaScoutContext>>());
 
-        // only seed once
+        SeedAdmin(context, serviceProvider);
+
+        // only seed the map once
         if (context.Regions.Any())
         {
             return;
@@ -57,6 +60,31 @@ public static class SeedData
         context.SaveChanges();
 
         context.Places.AddRange(LoadPlaces(regions));
+        context.SaveChanges();
+    }
+
+    // admin account from appsettings, only if there's no admin yet
+    private static void SeedAdmin(LeonidaScoutContext context, IServiceProvider serviceProvider)
+    {
+        var config = serviceProvider.GetRequiredService<IConfiguration>();
+        var email = config["Admin:Email"];
+        var password = config["Admin:Password"];
+
+        if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(password) ||
+            context.Users.Any(u => u.Role == UserRole.Admin))
+        {
+            return;
+        }
+
+        var admin = new User
+        {
+            Username = config["Admin:Username"] ?? "admin",
+            Email = email.ToLower(),
+            Role = UserRole.Admin
+        };
+        admin.PasswordHash = serviceProvider.GetRequiredService<IPasswordHasher<User>>().HashPassword(admin, password);
+
+        context.Users.Add(admin);
         context.SaveChanges();
     }
 
