@@ -1,11 +1,15 @@
 using LeonidaScoutAPI.DTOs;
 using LeonidaScoutAPI.Repositories;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LeonidaScoutAPI.Controllers;
 
 [Route("api/v1/regions")]
 [ApiController]
+[Authorize(Policy = "MapAccess")]
+[ProducesResponseType(typeof(ErrorDto), StatusCodes.Status401Unauthorized)]
+[ProducesResponseType(typeof(ErrorDto), StatusCodes.Status429TooManyRequests)]
 public class RegionsController : ControllerBase
 {
     private readonly IRegionRepository _regionRepository;
