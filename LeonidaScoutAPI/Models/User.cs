@@ -11,4 +11,6 @@ public class User
 
     public UserRole Role { get; set; } = UserRole.Player;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+    public List<ApiKey> ApiKeys { get; set; } = new List<ApiKey>();
 }
