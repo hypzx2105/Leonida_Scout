@@ -12,6 +12,7 @@ public class LeonidaScoutContext : DbContext
     public DbSet<Region> Regions { get; set; } = null!;
     public DbSet<Place> Places { get; set; } = null!;
     public DbSet<User> Users { get; set; } = null!;
+    public DbSet<ApiKey> ApiKeys { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -27,5 +28,8 @@ public class LeonidaScoutContext : DbContext
         // email and username must be unique
         modelBuilder.Entity<User>().HasIndex(u => u.Email).IsUnique();
         modelBuilder.Entity<User>().HasIndex(u => u.Username).IsUnique();
+
+        // keys are looked up by their hash on every request
+        modelBuilder.Entity<ApiKey>().HasIndex(k => k.KeyHash).IsUnique();
     }
 }
