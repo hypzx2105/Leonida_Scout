@@ -45,11 +45,11 @@ public class PlaceRepository : IPlaceRepository
 
         if (!string.IsNullOrWhiteSpace(query.Search))
         {
-            // LIKE in SQLite ignores upper/lower case
+            // LIKE isn't case sensitive in SQLite
             places = places.Where(p => EF.Functions.Like(p.Name, "%" + query.Search + "%"));
         }
 
-        // total before paging, so the client knows how many pages there are
+        // count before paging
         var total = await places.CountAsync();
 
         var items = await places

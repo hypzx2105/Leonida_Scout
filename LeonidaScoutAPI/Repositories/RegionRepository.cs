@@ -10,7 +10,7 @@ public class RegionRepository : IRegionRepository
 {
     private readonly LeonidaScoutContext _context;
 
-    // used in Select so EF turns it into SQL and the database does the count
+    // EF turns this into SQL so the count is done in the db
     private static readonly Expression<Func<Region, RegionDto>> ToDto = r => new RegionDto
     {
         Id = r.Id,

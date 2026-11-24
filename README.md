@@ -9,12 +9,11 @@ Fan project, not connected to Rockstar Games or Take-Two Interactive.
 ## Main features
 
 - Map data for the 6 regions of Leonida (over 800 named places), protected with an API key
-- Discoveries with full CRUD, photos and a video link
+- Discoveries with full CRUD, a photo and a video link
 - 1 to 5 star ratings, so good posts go trending
 - Progress bar per region, based on what the community has found
 - Reputation and badges for each player
-- Alerts when someone posts in a region you follow
-- Login with email/password or Google
+- Login with email and password (JWT)
 
 ## Tech
 
@@ -28,7 +27,6 @@ These were written before starting the code.
 - Registering with valid details returns 201 and a token
 - Registering with an email that already exists returns 409
 - Wrong password returns 401
-- Google login creates the account the first time and reuses it after that
 - Passwords are stored hashed, never in plain text
 
 **UC2 API keys**
@@ -46,11 +44,11 @@ These were written before starting the code.
 - A logged in player can post a discovery with a title, description, type and map position (201)
 - The region is worked out from the position
 - Missing title or a position outside the map returns 400 with the fields that failed
-- Up to 5 photos (jpg, png, webp, max 5MB each) and one YouTube/Streamable link
+- One photo (jpg, png or webp, max 5MB) and one YouTube/Streamable link
 
 **UC5 Edit or delete my discovery**
 - Only the author can edit (204), anyone else gets 403
-- The author or an admin can delete it. Its photos, ratings and completions go with it
+- The author or an admin can delete it. Its photo, ratings and completions go with it
 
 **UC6 Rate a discovery**
 - A player can give 1 to 5 stars. Sending it again replaces the old rating, it doesn't add a new one
@@ -68,16 +66,11 @@ These were written before starting the code.
 - Sort by newest, top rated or trending
 - Paged with limit (max 50) and offset
 
-**UC9 Follow a region**
-- A player can follow or unfollow a region
-- They get a notification when someone else posts in a region they follow, and only those regions
-- Notifications can be marked as read
-
-**UC10 Player profile**
+**UC9 Player profile**
 - Anyone can see a player's username, number of posts, stars received, wanted level (0-5) and badge
 - Email is never shown on the public profile
 
-**UC11 Admin**
+**UC10 Admin**
 - An admin can delete any discovery. A normal player can't (403)
 
 ## Map data

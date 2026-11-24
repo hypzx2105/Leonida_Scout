@@ -3,15 +3,15 @@ using LeonidaScoutAPI.Models;
 
 namespace LeonidaScoutAPI.DTOs;
 
-// query string options for GET /api/v1/places
+// filters for GET /places
 public class PlaceQueryDto
 {
-    // region slug, e.g. vice-city
+    // slug, e.g. vice-city
     public string? Region { get; set; }
 
     public PlaceCategory? Category { get; set; }
 
-    // part of the place name
+    // search by name
     public string? Search { get; set; }
 
     [Range(1, 500)]
