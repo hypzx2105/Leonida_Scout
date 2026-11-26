@@ -13,6 +13,7 @@ public class LeonidaScoutContext : DbContext
     public DbSet<Place> Places { get; set; } = null!;
     public DbSet<User> Users { get; set; } = null!;
     public DbSet<ApiKey> ApiKeys { get; set; } = null!;
+    public DbSet<Discovery> Discoveries { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -25,11 +26,20 @@ public class LeonidaScoutContext : DbContext
             .Property(u => u.Role)
             .HasConversion<string>();
 
+        modelBuilder.Entity<Discovery>()
+            .Property(d => d.Type)
+            .HasConversion<string>();
+
         // email and username must be unique
         modelBuilder.Entity<User>().HasIndex(u => u.Email).IsUnique();
         modelBuilder.Entity<User>().HasIndex(u => u.Username).IsUnique();
 
         // keys are looked up by their hash on every request
         modelBuilder.Entity<ApiKey>().HasIndex(k => k.KeyHash).IsUnique();
+    }
+
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        configurationBuilder.Properties<DateTime>().HaveConversion<UtcDateTimeConverter>();
     }
 }

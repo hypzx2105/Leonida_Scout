@@ -7,7 +7,7 @@ using Microsoft.Extensions.Options;
 namespace LeonidaScoutAPI.Auth;
 
 // custom auth scheme that reads the X-Api-Key header
-// based on the MS Learn authentication overview (authentication handlers):
+// based on the MS Learn authentication overview
 // https://learn.microsoft.com/en-us/aspnet/core/security/authentication/
 public class ApiKeyAuthenticationHandler : AuthenticationHandler<AuthenticationSchemeOptions>
 {
@@ -25,7 +25,7 @@ public class ApiKeyAuthenticationHandler : AuthenticationHandler<AuthenticationS
 
     protected override async Task<AuthenticateResult> HandleAuthenticateAsync()
     {
-        // no header -> nothing to check here, the JWT can still work
+        // no header so nothing to check here, the JWT can still work
         if (!Request.Headers.TryGetValue(HeaderName, out var headerValue) || string.IsNullOrWhiteSpace(headerValue))
         {
             return AuthenticateResult.NoResult();

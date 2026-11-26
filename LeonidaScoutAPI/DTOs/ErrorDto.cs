@@ -16,7 +16,7 @@ public class ErrorDto
         return new ErrorDto
         {
             Status = status,
-            Error = ReasonPhrases.GetReasonPhrase(status), // e.g. 404 -> "Not Found"
+            Error = ReasonPhrases.GetReasonPhrase(status),
             Message = message
         };
     }

@@ -7,7 +7,7 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace LeonidaScoutAPI.Services;
 
-// based on the MS Learn JWT bearer docs:
+// based on the MS Learn JWT bearer docs
 // https://learn.microsoft.com/en-us/aspnet/core/security/authentication/configure-jwt-bearer-authentication
 public class TokenService : ITokenService
 {

@@ -9,3 +9,7 @@ riderModule.iml
 *.db
 *.db-shm
 *.db-wal
+
+# Uploaded photos (local only)
+LeonidaScoutAPI/wwwroot/uploads/*
+!LeonidaScoutAPI/wwwroot/uploads/.gitkeep

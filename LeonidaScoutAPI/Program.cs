@@ -35,7 +35,7 @@ public class Program
             .AddJsonOptions(options => options.JsonSerializerOptions.NumberHandling = JsonNumberHandling.Strict)
             .ConfigureApiBehaviorOptions(options =>
             {
-                // 400 validation errors in my error format, one detail per bad field
+                // validation errors use my error format with one detail for each bad field
                 options.InvalidModelStateResponseFactory = context =>
                 {
                     var error = ErrorDto.Create(StatusCodes.Status400BadRequest, "Some fields are not valid.");
@@ -61,7 +61,7 @@ public class Program
                 };
             });
 
-        // numbers only as numbers (fixes "integer | string" in Scalar)
+        // numbers have to be sent as numbers, not as text
         builder.Services.ConfigureHttpJsonOptions(options => options.SerializerOptions.NumberHandling = JsonNumberHandling.Strict);
 
         builder.Services.AddSqlite<LeonidaScoutContext>(connectionString);
@@ -69,10 +69,12 @@ public class Program
         builder.Services.AddScoped<IPlaceRepository, PlaceRepository>();
         builder.Services.AddScoped<IUserRepository, UserRepository>();
         builder.Services.AddScoped<IApiKeyRepository, ApiKeyRepository>();
+        builder.Services.AddScoped<IDiscoveryRepository, DiscoveryRepository>();
+        builder.Services.AddScoped<IPhotoStorage, LocalPhotoStorage>();
         builder.Services.AddScoped<ITokenService, TokenService>();
         builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 
-        // JWT auth + API keys
+        // JWT and API key auth
         builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             .AddJwtBearer(options =>
             {
@@ -91,7 +93,7 @@ public class Program
 
         builder.Services.AddAuthorization(options =>
         {
-            // map data works with a logged in player OR an API key
+            // map data works with a token or an API key
             options.AddPolicy("MapAccess", policy =>
             {
                 policy.AddAuthenticationSchemes(JwtBearerDefaults.AuthenticationScheme, ApiKeyAuthenticationHandler.SchemeName);
@@ -99,7 +101,7 @@ public class Program
             });
         });
 
-        // rate limit: 100 requests a minute per API key (or per IP if there's no key)
+        // max 100 requests a minute for each API key, or for each IP if there is no key
         var permitLimit = builder.Configuration.GetValue("RateLimit:PermitLimit", 100);
         builder.Services.AddRateLimiter(options =>
         {
@@ -124,7 +126,7 @@ public class Program
 
         var app = builder.Build();
 
-        // migrate + seed the db on startup
+        // apply the migrations and seed the database on startup
         using (var scope = app.Services.CreateScope())
         {
             var services = scope.ServiceProvider;
@@ -146,7 +148,7 @@ public class Program
         }
         else
         {
-            // 500s without the stack trace
+            // hide the stack trace on server errors
             app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
             {
                 context.Response.StatusCode = StatusCodes.Status500InternalServerError;
@@ -154,7 +156,7 @@ public class Program
             }));
         }
 
-        // errors with no body (401, 403, unknown urls, 429...) also get the error format
+        // errors that come without a body like 401 or 429 also get my error format
         app.UseStatusCodePages(async statusCodeContext =>
         {
             var response = statusCodeContext.HttpContext.Response;
@@ -171,6 +173,9 @@ public class Program
         });
 
         app.UseHttpsRedirection();
+
+        // serves the uploaded photos
+        app.UseStaticFiles();
 
         app.UseRateLimiter();
 

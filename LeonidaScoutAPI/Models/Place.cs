@@ -4,7 +4,7 @@ public class Place
 {
     public int Id { get; set; }
 
-    // GTADB id, e.g. L1
+    // GTADB id like L1
     public string SourceId { get; set; } = string.Empty;
 
     public string Name { get; set; } = string.Empty;

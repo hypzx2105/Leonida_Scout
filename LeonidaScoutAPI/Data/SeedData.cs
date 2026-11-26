@@ -1,11 +1,12 @@
 using System.Text.Json;
 using LeonidaScoutAPI.Models;
+using LeonidaScoutAPI.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace LeonidaScoutAPI.Data;
 
-// seeding based on the MS Learn MVC tutorial (part 5):
+// seeding based on part 5 of the MS Learn MVC tutorial
 // https://learn.microsoft.com/en-us/aspnet/core/tutorials/first-mvc-app/working-with-sql
 public static class SeedData
 {
@@ -63,7 +64,7 @@ public static class SeedData
         context.SaveChanges();
     }
 
-    // admin account from appsettings, only if there's no admin yet
+    // admin account from appsettings if there is no admin yet
     private static void SeedAdmin(LeonidaScoutContext context, IServiceProvider serviceProvider)
     {
         var config = serviceProvider.GetRequiredService<IConfiguration>();
@@ -88,7 +89,7 @@ public static class SeedData
         context.SaveChanges();
     }
 
-    // load the places from the GTADB landmarks file (CC BY 4.0)
+    // load the places from the GTADB landmarks file, it's CC BY 4.0
     private static List<Place> LoadPlaces(List<Region> regions)
     {
         var path = Path.Combine(AppContext.BaseDirectory, "SeedData", "landmarks.json");
@@ -108,7 +109,7 @@ public static class SeedData
                 continue;
             }
 
-            // first part is the name, "?" = no name yet
+            // first part is the name, a question mark means it has no name yet
             var parts = address.Split(',', StringSplitOptions.TrimEntries);
             var name = parts[0];
             if (name == string.Empty || name.Contains('?'))
@@ -127,7 +128,7 @@ public static class SeedData
                 Category = GetCategory(tags),
                 X = x,
                 Y = y,
-                RegionId = GetClosestRegion(regions, x, y).Id
+                RegionId = RegionFinder.FindClosest(regions, x, y).Id
             });
         }
 
@@ -152,13 +153,5 @@ public static class SeedData
         }
 
         return PlaceCategory.Landmark;
-    }
-
-    // closest region centre to the point
-    public static Region GetClosestRegion(List<Region> regions, double x, double y)
-    {
-        return regions
-            .OrderBy(r => Math.Pow(r.CentreX - x, 2) + Math.Pow(r.CentreY - y, 2))
-            .First();
     }
 }
