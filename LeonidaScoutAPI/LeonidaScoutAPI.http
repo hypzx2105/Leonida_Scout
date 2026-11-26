@@ -1,6 +1,6 @@
 @LeonidaScoutAPI_HostAddress = http://localhost:5246
 
-# Run "Login" first, the map requests need the token or the API key
+# run Login first, the map requests need the token or the API key
 
 ### Register
 POST {{LeonidaScoutAPI_HostAddress}}/api/v1/auth/register
@@ -12,7 +12,7 @@ Content-Type: application/json
   "password": "Password123"
 }
 
-### Register same email (409)
+### Register with the same email, 409
 POST {{LeonidaScoutAPI_HostAddress}}/api/v1/auth/register
 Content-Type: application/json
 
@@ -22,7 +22,7 @@ Content-Type: application/json
   "password": "Password123"
 }
 
-### Register bad data (400)
+### Register with bad data, 400
 POST {{LeonidaScoutAPI_HostAddress}}/api/v1/auth/register
 Content-Type: application/json
 
@@ -32,7 +32,7 @@ Content-Type: application/json
   "password": "123"
 }
 
-### Login (saves the token)
+### Login, saves the token
 POST {{LeonidaScoutAPI_HostAddress}}/api/v1/auth/login
 Content-Type: application/json
 
@@ -45,7 +45,7 @@ Content-Type: application/json
     client.global.set("token", response.body.token);
 %}
 
-### Wrong password (401)
+### Wrong password, 401
 POST {{LeonidaScoutAPI_HostAddress}}/api/v1/auth/login
 Content-Type: application/json
 
@@ -54,7 +54,7 @@ Content-Type: application/json
   "password": "WrongPassword"
 }
 
-### Admin login
+### Admin login, saves the admin token
 POST {{LeonidaScoutAPI_HostAddress}}/api/v1/auth/login
 Content-Type: application/json
 
@@ -63,18 +63,22 @@ Content-Type: application/json
   "password": "AdminPass123"
 }
 
+> {%
+    client.global.set("adminToken", response.body.token);
+%}
+
 ### Me
 GET {{LeonidaScoutAPI_HostAddress}}/api/v1/users/me
 Authorization: Bearer {{token}}
 
-### Me without token (401)
+### Me without a token, 401
 GET {{LeonidaScoutAPI_HostAddress}}/api/v1/users/me
 
 ### Public profile
 GET {{LeonidaScoutAPI_HostAddress}}/api/v1/users/player_one
 Accept: application/json
 
-### Create an API key (saves the key)
+### Create an API key, saves the key
 POST {{LeonidaScoutAPI_HostAddress}}/api/v1/api-keys
 Authorization: Bearer {{token}}
 Content-Type: application/json
@@ -92,18 +96,18 @@ Content-Type: application/json
 GET {{LeonidaScoutAPI_HostAddress}}/api/v1/api-keys
 Authorization: Bearer {{token}}
 
-### All regions (with the API key)
+### All regions with the API key
 GET {{LeonidaScoutAPI_HostAddress}}/api/v1/regions
 X-Api-Key: {{apiKey}}
 
-### All regions (with the token)
+### All regions with the token
 GET {{LeonidaScoutAPI_HostAddress}}/api/v1/regions
 Authorization: Bearer {{token}}
 
-### Regions with no key or token (401)
+### Regions with no key or token, 401
 GET {{LeonidaScoutAPI_HostAddress}}/api/v1/regions
 
-### Regions with a fake key (401)
+### Regions with a fake key, 401
 GET {{LeonidaScoutAPI_HostAddress}}/api/v1/regions
 X-Api-Key: ls_fake
 
@@ -111,7 +115,7 @@ X-Api-Key: ls_fake
 GET {{LeonidaScoutAPI_HostAddress}}/api/v1/regions/vice-city
 X-Api-Key: {{apiKey}}
 
-### Wrong region (404)
+### Wrong region, 404
 GET {{LeonidaScoutAPI_HostAddress}}/api/v1/regions/liberty-city
 X-Api-Key: {{apiKey}}
 
@@ -131,7 +135,7 @@ X-Api-Key: {{apiKey}}
 GET {{LeonidaScoutAPI_HostAddress}}/api/v1/places?search=hotel
 X-Api-Key: {{apiKey}}
 
-### Limit too big (400)
+### Limit too big, 400
 GET {{LeonidaScoutAPI_HostAddress}}/api/v1/places?limit=1000
 X-Api-Key: {{apiKey}}
 
@@ -139,7 +143,7 @@ X-Api-Key: {{apiKey}}
 GET {{LeonidaScoutAPI_HostAddress}}/api/v1/places/1
 X-Api-Key: {{apiKey}}
 
-### Wrong place id (404)
+### Wrong place id, 404
 GET {{LeonidaScoutAPI_HostAddress}}/api/v1/places/99999
 X-Api-Key: {{apiKey}}
 
@@ -147,10 +151,120 @@ X-Api-Key: {{apiKey}}
 DELETE {{LeonidaScoutAPI_HostAddress}}/api/v1/api-keys/{{apiKeyId}}
 Authorization: Bearer {{token}}
 
-### Regions with the revoked key (401)
+### Regions with the revoked key, 401
 GET {{LeonidaScoutAPI_HostAddress}}/api/v1/regions
 X-Api-Key: {{apiKey}}
 
-### Unknown url (404 in the error format)
+### Unknown url, 404
 GET {{LeonidaScoutAPI_HostAddress}}/api/v1/nothing-here
+Accept: application/json
+
+### Post a discovery, saves the id
+POST {{LeonidaScoutAPI_HostAddress}}/api/v1/discoveries
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "Mural under the causeway",
+  "description": "Painted wall under the bridge, you can only see it from a boat.",
+  "type": "EasterEgg",
+  "x": 1950,
+  "y": 1300,
+  "videoUrl": "https://youtu.be/abc123"
+}
+
+> {%
+    client.global.set("discoveryId", response.body.id);
+%}
+
+### Post without a token, 401
+POST {{LeonidaScoutAPI_HostAddress}}/api/v1/discoveries
+Content-Type: application/json
+
+{
+  "title": "No token",
+  "description": "Should not work",
+  "type": "Secret",
+  "x": 0,
+  "y": 0
+}
+
+### Post bad data, 400
+POST {{LeonidaScoutAPI_HostAddress}}/api/v1/discoveries
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "",
+  "description": "Outside the map and a vimeo link",
+  "x": 99999,
+  "y": 0,
+  "videoUrl": "https://vimeo.com/123"
+}
+
+### Feed, no login needed
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/discoveries
+Accept: application/json
+
+### Feed, Vice City only, newest first
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/discoveries?region=vice-city&sort=-createdAt&limit=10
+Accept: application/json
+
+### Feed sorted by title
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/discoveries?sort=title
+Accept: application/json
+
+### Feed with a wrong sort, 400
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/discoveries?sort=random
+Accept: application/json
+
+### One discovery
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/discoveries/{{discoveryId}}
+Accept: application/json
+
+### Edit my discovery, 204
+PUT {{LeonidaScoutAPI_HostAddress}}/api/v1/discoveries/{{discoveryId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "Mural under the causeway (updated)",
+  "description": "Painted wall under the bridge, easier to see at night.",
+  "type": "EasterEgg",
+  "x": 1955,
+  "y": 1295,
+  "videoUrl": "https://youtu.be/abc123"
+}
+
+### Upload a photo
+POST {{LeonidaScoutAPI_HostAddress}}/api/v1/discoveries/{{discoveryId}}/photo
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=photoBoundary
+
+--photoBoundary
+Content-Disposition: form-data; name="photo"; filename="test-photo.png"
+Content-Type: image/png
+
+< ./TestFiles/test-photo.png
+--photoBoundary--
+
+### Admin tries to edit it, 403
+PUT {{LeonidaScoutAPI_HostAddress}}/api/v1/discoveries/{{discoveryId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "title": "Admin edit",
+  "description": "Should not work",
+  "type": "Other",
+  "x": 0,
+  "y": 0
+}
+
+### Admin deletes it, 204
+DELETE {{LeonidaScoutAPI_HostAddress}}/api/v1/discoveries/{{discoveryId}}
+Authorization: Bearer {{adminToken}}
+
+### Deleted one, 404
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/discoveries/{{discoveryId}}
 Accept: application/json
