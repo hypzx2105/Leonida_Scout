@@ -13,4 +13,5 @@ public class User
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     public List<ApiKey> ApiKeys { get; set; } = new List<ApiKey>();
+    public List<Discovery> Discoveries { get; set; } = new List<Discovery>();
 }

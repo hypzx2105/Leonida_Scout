@@ -8,9 +8,10 @@ public class Region
     public string? Description { get; set; }
     public string Colour { get; set; } = string.Empty;
 
-    // centre point (GTADB coords)
+    // centre point in GTADB coords
     public double CentreX { get; set; }
     public double CentreY { get; set; }
 
     public List<Place> Places { get; set; } = new List<Place>();
+    public List<Discovery> Discoveries { get; set; } = new List<Discovery>();
 }
