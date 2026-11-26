@@ -18,12 +18,10 @@ public class UsersController : ControllerBase
     }
 
     /// <summary>
-    /// Get my account (needs token)
+    /// Get my account
     /// </summary>
     [HttpGet("me")]
     [Authorize]
-    [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status401Unauthorized)]
     public async Task<ActionResult<UserDto>> GetMe()
     {
         // user id is in the token
@@ -49,8 +47,6 @@ public class UsersController : ControllerBase
     /// Get a player's public profile
     /// </summary>
     [HttpGet("{username}")]
-    [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ProfileDto>> GetProfile(string username)
     {
         var user = await _userRepository.GetByUsernameAsync(username);

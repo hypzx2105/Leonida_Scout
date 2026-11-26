@@ -1,6 +1,6 @@
 namespace LeonidaScoutAPI.DTOs;
 
-// one bad field, e.g. { "field": "email", "issue": "..." }
+// one field that failed and why
 public class ErrorDetailDto
 {
     public string Field { get; set; } = string.Empty;

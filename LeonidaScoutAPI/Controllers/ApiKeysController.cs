@@ -8,11 +8,10 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace LeonidaScoutAPI.Controllers;
 
-// managing keys needs the JWT, a key can't make more keys
+// managing keys needs the JWT so a key can't make more keys
 [Route("api/v1/api-keys")]
 [ApiController]
 [Authorize]
-[ProducesResponseType(typeof(ErrorDto), StatusCodes.Status401Unauthorized)]
 public class ApiKeysController : ControllerBase
 {
     private const int MaxActiveKeys = 5;
@@ -25,11 +24,9 @@ public class ApiKeysController : ControllerBase
     }
 
     /// <summary>
-    /// Create an API key (the full key is only shown here)
+    /// Create an API key
     /// </summary>
     [HttpPost]
-    [ProducesResponseType(typeof(NewApiKeyDto), StatusCodes.Status201Created)]
-    [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<NewApiKeyDto>> CreateKey(CreateApiKeyDto dto)
     {
         var userId = GetUserId();
@@ -66,7 +63,6 @@ public class ApiKeysController : ControllerBase
     /// Get my API keys
     /// </summary>
     [HttpGet]
-    [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<ActionResult<List<ApiKeyDto>>> GetKeys()
     {
         var keys = await _apiKeyRepository.GetForUserAsync(GetUserId());
@@ -86,8 +82,6 @@ public class ApiKeysController : ControllerBase
     /// Revoke one of my API keys
     /// </summary>
     [HttpDelete("{id:int}")]
-    [ProducesResponseType(StatusCodes.Status204NoContent)]
-    [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> RevokeKey(int id)
     {
         // only finds keys that belong to me
@@ -99,7 +93,10 @@ public class ApiKeysController : ControllerBase
         }
 
         // revoking twice is fine, it just stays revoked
-        apiKey.RevokedAt ??= DateTime.UtcNow;
+        if (apiKey.RevokedAt == null)
+        {
+            apiKey.RevokedAt = DateTime.UtcNow;
+        }
         await _apiKeyRepository.SaveChangesAsync();
 
         return NoContent();

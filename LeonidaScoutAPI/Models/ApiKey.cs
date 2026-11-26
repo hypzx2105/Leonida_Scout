@@ -8,7 +8,7 @@ public class ApiKey
     // SHA256 of the key, the real key is only shown once
     public string KeyHash { get; set; } = string.Empty;
 
-    // first few chars so you can tell keys apart, e.g. ls_3f9a1c
+    // first few characters so you can tell the keys apart
     public string Prefix { get; set; } = string.Empty;
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;

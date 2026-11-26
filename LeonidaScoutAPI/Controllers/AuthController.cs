@@ -26,9 +26,6 @@ public class AuthController : ControllerBase
     /// Register a new player
     /// </summary>
     [HttpPost("register")]
-    [ProducesResponseType(typeof(AuthResponseDto), StatusCodes.Status201Created)]
-    [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status409Conflict)]
     public async Task<ActionResult<AuthResponseDto>> Register(RegisterDto dto)
     {
         var email = dto.Email.Trim().ToLower();
@@ -58,12 +55,9 @@ public class AuthController : ControllerBase
     }
 
     /// <summary>
-    /// Login, returns a JWT
+    /// Login and get a JWT
     /// </summary>
     [HttpPost("login")]
-    [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status401Unauthorized)]
     public async Task<ActionResult<AuthResponseDto>> Login(LoginDto dto)
     {
         var user = await _userRepository.GetByEmailAsync(dto.Email.Trim());
