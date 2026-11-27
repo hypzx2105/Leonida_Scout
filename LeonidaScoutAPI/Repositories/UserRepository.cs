@@ -1,4 +1,5 @@
 using LeonidaScoutAPI.Data;
+using LeonidaScoutAPI.DTOs;
 using LeonidaScoutAPI.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -28,6 +29,24 @@ public class UserRepository : IUserRepository
     {
         var lowerUsername = username.ToLower();
         return await _context.Users.FirstOrDefaultAsync(u => u.Username.ToLower() == lowerUsername);
+    }
+
+    // counts are done in the db, wanted level and badge are added in the controller
+    public async Task<ProfileDto?> GetProfileAsync(string username)
+    {
+        var lowerUsername = username.ToLower();
+
+        return await _context.Users
+            .Where(u => u.Username.ToLower() == lowerUsername)
+            .Select(u => new ProfileDto
+            {
+                Username = u.Username,
+                Role = u.Role,
+                JoinedAt = u.CreatedAt,
+                PostCount = u.Discoveries.Count,
+                StarsReceived = u.Discoveries.SelectMany(d => d.Ratings).Sum(r => r.Stars)
+            })
+            .FirstOrDefaultAsync();
     }
 
     public async Task<bool> EmailExistsAsync(string email)
