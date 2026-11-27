@@ -24,4 +24,7 @@ public class Discovery
     // worked out from X and Y when it's saved
     public int RegionId { get; set; }
     public Region? Region { get; set; }
+
+    public List<Rating> Ratings { get; set; } = new List<Rating>();
+    public List<Completion> Completions { get; set; } = new List<Completion>();
 }

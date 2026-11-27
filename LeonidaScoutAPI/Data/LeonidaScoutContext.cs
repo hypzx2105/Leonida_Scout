@@ -14,6 +14,8 @@ public class LeonidaScoutContext : DbContext
     public DbSet<User> Users { get; set; } = null!;
     public DbSet<ApiKey> ApiKeys { get; set; } = null!;
     public DbSet<Discovery> Discoveries { get; set; } = null!;
+    public DbSet<Rating> Ratings { get; set; } = null!;
+    public DbSet<Completion> Completions { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -36,6 +38,10 @@ public class LeonidaScoutContext : DbContext
 
         // keys are looked up by their hash on every request
         modelBuilder.Entity<ApiKey>().HasIndex(k => k.KeyHash).IsUnique();
+
+        // one rating and one completion for each player on each discovery
+        modelBuilder.Entity<Rating>().HasIndex(r => new { r.DiscoveryId, r.UserId }).IsUnique();
+        modelBuilder.Entity<Completion>().HasIndex(c => new { c.DiscoveryId, c.UserId }).IsUnique();
     }
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
