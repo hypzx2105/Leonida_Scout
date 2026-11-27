@@ -17,7 +17,7 @@ public class DiscoveryQueryDto
     // search by title
     public string? Search { get; set; }
 
-    // newest first by default, can also be createdAt or title
+    // newest first by default, the other options are in DiscoverySorts
     public string Sort { get; set; } = "-createdAt";
 
     [Range(1, 50)]
