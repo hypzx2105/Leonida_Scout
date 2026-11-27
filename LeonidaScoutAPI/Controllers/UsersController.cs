@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using LeonidaScoutAPI.DTOs;
 using LeonidaScoutAPI.Repositories;
+using LeonidaScoutAPI.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -49,18 +50,16 @@ public class UsersController : ControllerBase
     [HttpGet("{username}")]
     public async Task<ActionResult<ProfileDto>> GetProfile(string username)
     {
-        var user = await _userRepository.GetByUsernameAsync(username);
+        var profile = await _userRepository.GetProfileAsync(username);
 
-        if (user == null)
+        if (profile == null)
         {
             return NotFound(ErrorDto.Create(StatusCodes.Status404NotFound, $"No player called '{username}'."));
         }
 
-        return new ProfileDto
-        {
-            Username = user.Username,
-            Role = user.Role,
-            JoinedAt = user.CreatedAt
-        };
+        profile.WantedLevel = Reputation.GetWantedLevel(profile.StarsReceived);
+        profile.Badge = Reputation.GetBadge(profile.PostCount);
+
+        return profile;
     }
 }

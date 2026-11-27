@@ -47,12 +47,33 @@ public class Program
                             continue;
                         }
 
+                        // a bad json body also says the whole dto is missing, that one is not useful
+                        if (entry.Key == "dto" && context.ModelState.Keys.Any(key => key.StartsWith("$")))
+                        {
+                            continue;
+                        }
+
                         foreach (var modelError in entry.Value.Errors)
                         {
+                            var field = entry.Key;
+                            var issue = modelError.ErrorMessage;
+
+                            // values that can't be read from the json get a simple message instead of the long .NET one
+                            if (field.StartsWith("$"))
+                            {
+                                field = field.TrimStart('$', '.');
+                                issue = "This value is not valid.";
+
+                                if (field == "")
+                                {
+                                    field = "body";
+                                }
+                            }
+
                             error.Details.Add(new ErrorDetailDto
                             {
-                                Field = JsonNamingPolicy.CamelCase.ConvertName(entry.Key),
-                                Issue = modelError.ErrorMessage
+                                Field = JsonNamingPolicy.CamelCase.ConvertName(field),
+                                Issue = issue
                             });
                         }
                     }
@@ -70,6 +91,8 @@ public class Program
         builder.Services.AddScoped<IUserRepository, UserRepository>();
         builder.Services.AddScoped<IApiKeyRepository, ApiKeyRepository>();
         builder.Services.AddScoped<IDiscoveryRepository, DiscoveryRepository>();
+        builder.Services.AddScoped<IRatingRepository, RatingRepository>();
+        builder.Services.AddScoped<IProgressRepository, ProgressRepository>();
         builder.Services.AddScoped<IPhotoStorage, LocalPhotoStorage>();
         builder.Services.AddScoped<ITokenService, TokenService>();
         builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
