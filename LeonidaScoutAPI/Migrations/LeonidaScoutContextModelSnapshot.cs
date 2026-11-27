@@ -57,6 +57,31 @@ namespace LeonidaScoutAPI.Migrations
                     b.ToTable("ApiKeys");
                 });
 
+            modelBuilder.Entity("LeonidaScoutAPI.Models.Completion", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("DiscoveryId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("DiscoveryId", "UserId")
+                        .IsUnique();
+
+                    b.ToTable("Completions");
+                });
+
             modelBuilder.Entity("LeonidaScoutAPI.Models.Discovery", b =>
                 {
                     b.Property<int>("Id")
@@ -145,6 +170,34 @@ namespace LeonidaScoutAPI.Migrations
                     b.ToTable("Places");
                 });
 
+            modelBuilder.Entity("LeonidaScoutAPI.Models.Rating", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("DiscoveryId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Stars")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("DiscoveryId", "UserId")
+                        .IsUnique();
+
+                    b.ToTable("Ratings");
+                });
+
             modelBuilder.Entity("LeonidaScoutAPI.Models.Region", b =>
                 {
                     b.Property<int>("Id")
@@ -224,6 +277,25 @@ namespace LeonidaScoutAPI.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("LeonidaScoutAPI.Models.Completion", b =>
+                {
+                    b.HasOne("LeonidaScoutAPI.Models.Discovery", "Discovery")
+                        .WithMany("Completions")
+                        .HasForeignKey("DiscoveryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("LeonidaScoutAPI.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Discovery");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("LeonidaScoutAPI.Models.Discovery", b =>
                 {
                     b.HasOne("LeonidaScoutAPI.Models.User", "Author")
@@ -252,6 +324,32 @@ namespace LeonidaScoutAPI.Migrations
                         .IsRequired();
 
                     b.Navigation("Region");
+                });
+
+            modelBuilder.Entity("LeonidaScoutAPI.Models.Rating", b =>
+                {
+                    b.HasOne("LeonidaScoutAPI.Models.Discovery", "Discovery")
+                        .WithMany("Ratings")
+                        .HasForeignKey("DiscoveryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("LeonidaScoutAPI.Models.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Discovery");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("LeonidaScoutAPI.Models.Discovery", b =>
+                {
+                    b.Navigation("Completions");
+
+                    b.Navigation("Ratings");
                 });
 
             modelBuilder.Entity("LeonidaScoutAPI.Models.Region", b =>

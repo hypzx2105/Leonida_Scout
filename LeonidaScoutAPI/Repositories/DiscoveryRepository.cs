@@ -26,7 +26,13 @@ public class DiscoveryRepository : IDiscoveryRepository
         VideoUrl = d.VideoUrl,
         Author = d.Author!.Username,
         CreatedAt = d.CreatedAt,
-        UpdatedAt = d.UpdatedAt
+        UpdatedAt = d.UpdatedAt,
+        AverageStars = Math.Round(d.Ratings.Average(r => (double?)r.Stars) ?? 0, 1),
+        RatingCount = d.Ratings.Count,
+
+        // verified with 3 or more ratings and an average of 4 or more
+        Verified = d.Ratings.Count >= 3 && (d.Ratings.Average(r => (double?)r.Stars) ?? 0) >= 4,
+        DoneCount = d.Completions.Count
     };
 
     public DiscoveryRepository(LeonidaScoutContext context)
@@ -84,6 +90,19 @@ public class DiscoveryRepository : IDiscoveryRepository
             .Where(d => d.Id == id)
             .Select(ToDto)
             .FirstOrDefaultAsync();
+    }
+
+    // discoveries in a region that this player hasn't marked as done
+    public async Task<List<DiscoveryDto>> GetNotDoneAsync(int userId, string regionSlug)
+    {
+        var slug = regionSlug.ToLower();
+
+        return await _context.Discoveries
+            .Where(d => d.Region!.Slug == slug)
+            .Where(d => !d.Completions.Any(c => c.UserId == userId))
+            .OrderByDescending(d => d.CreatedAt)
+            .Select(ToDto)
+            .ToListAsync();
     }
 
     public async Task<Discovery?> GetByIdAsync(int id)

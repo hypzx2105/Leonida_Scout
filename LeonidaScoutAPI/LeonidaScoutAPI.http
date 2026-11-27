@@ -248,6 +248,61 @@ Content-Type: image/png
 < ./TestFiles/test-photo.png
 --photoBoundary--
 
+### Rate my own discovery, 403
+PUT {{LeonidaScoutAPI_HostAddress}}/api/v1/discoveries/{{discoveryId}}/rating
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "stars": 5
+}
+
+### Admin rates it 4 stars
+PUT {{LeonidaScoutAPI_HostAddress}}/api/v1/discoveries/{{discoveryId}}/rating
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "stars": 4
+}
+
+### Rate with 6 stars, 400
+PUT {{LeonidaScoutAPI_HostAddress}}/api/v1/discoveries/{{discoveryId}}/rating
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "stars": 6
+}
+
+### Feed, top rated
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/discoveries?sort=-rating
+Accept: application/json
+
+### Feed, trending
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/discoveries?sort=trending
+Accept: application/json
+
+### Mark it as done
+PUT {{LeonidaScoutAPI_HostAddress}}/api/v1/discoveries/{{discoveryId}}/completion
+Authorization: Bearer {{token}}
+
+### My progress
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/users/me/progress
+Authorization: Bearer {{token}}
+
+### Undo it
+DELETE {{LeonidaScoutAPI_HostAddress}}/api/v1/discoveries/{{discoveryId}}/completion
+Authorization: Bearer {{token}}
+
+### What I haven't done in Vice City
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/users/me/progress/vice-city
+Authorization: Bearer {{token}}
+
+### Profile with wanted level and badge
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/users/player_one
+Accept: application/json
+
 ### Admin tries to edit it, 403
 PUT {{LeonidaScoutAPI_HostAddress}}/api/v1/discoveries/{{discoveryId}}
 Authorization: Bearer {{adminToken}}

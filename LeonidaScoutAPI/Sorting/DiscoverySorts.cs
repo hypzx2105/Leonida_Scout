@@ -7,7 +7,9 @@ public static class DiscoverySorts
     {
         ["-createdAt"] = new NewestFirstSort(),
         ["createdAt"] = new OldestFirstSort(),
-        ["title"] = new TitleSort()
+        ["title"] = new TitleSort(),
+        ["-rating"] = new TopRatedSort(),
+        ["trending"] = new TrendingSort()
     };
 
     public static IEnumerable<string> Options => Sorts.Keys;
