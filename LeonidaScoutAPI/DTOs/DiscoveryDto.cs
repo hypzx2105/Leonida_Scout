@@ -17,4 +17,10 @@ public class DiscoveryDto
     public string Author { get; set; } = string.Empty;
     public DateTime CreatedAt { get; set; }
     public DateTime? UpdatedAt { get; set; }
+    public double AverageStars { get; set; }
+    public int RatingCount { get; set; }
+    public bool Verified { get; set; }
+
+    // how many players marked it as done
+    public int DoneCount { get; set; }
 }
