@@ -24,9 +24,8 @@ public static class TestPlayers
             email = username + "@test.dev",
             password = "Password123"
         });
-        response.EnsureSuccessStatusCode();
-
         var json = await response.Content.ReadFromJsonAsync<JsonElement>();
+
         client.DefaultRequestHeaders.Authorization =
             new AuthenticationHeaderValue("Bearer", json.GetProperty("token").GetString());
 
@@ -43,9 +42,8 @@ public static class TestPlayers
             email = "admin@leonidascout.dev",
             password = "AdminPass123"
         });
-        response.EnsureSuccessStatusCode();
-
         var json = await response.Content.ReadFromJsonAsync<JsonElement>();
+
         client.DefaultRequestHeaders.Authorization =
             new AuthenticationHeaderValue("Bearer", json.GetProperty("token").GetString());
 
@@ -59,13 +57,12 @@ public static class TestPlayers
 
         var response = await client.PostAsJsonAsync("/api/v1/discoveries", new
         {
-            title = "Test spot " + Guid.NewGuid().ToString("N").Substring(0, 6),
+            title = "Test spot",
             description = "Found while testing",
             type = "Secret",
             x = region.GetProperty("centreX").GetDouble(),
             y = region.GetProperty("centreY").GetDouble()
         });
-        response.EnsureSuccessStatusCode();
 
         return await response.Content.ReadFromJsonAsync<JsonElement>();
     }

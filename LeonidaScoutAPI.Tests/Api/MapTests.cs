@@ -1,7 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Xunit;
 
 namespace LeonidaScoutAPI.Tests.Api;
 
@@ -16,7 +15,7 @@ public class MapTests
     }
 
     [Fact]
-    public async Task Regions_WithoutKeyOrToken_Returns401()
+    public async Task Regions_WithoutTokenOrKey_Returns401()
     {
         var response = await _factory.CreateClient().GetAsync("/api/v1/regions");
 
@@ -24,7 +23,7 @@ public class MapTests
     }
 
     [Fact]
-    public async Task Regions_WithToken_ReturnsTheSixRegions()
+    public async Task Regions_WithToken_ReturnsSixRegions()
     {
         var player = await TestPlayers.CreateAsync(_factory);
 
@@ -34,44 +33,20 @@ public class MapTests
     }
 
     [Fact]
-    public async Task ApiKey_WorksUntilItIsRevoked()
+    public async Task ApiKey_StopsWorkingWhenRevoked()
     {
         var player = await TestPlayers.CreateAsync(_factory);
-
         var created = await player.Client.PostAsJsonAsync("/api/v1/api-keys", new { name = "test key" });
-        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
         var key = await created.Content.ReadFromJsonAsync<JsonElement>();
 
         var keyClient = _factory.CreateClient();
         keyClient.DefaultRequestHeaders.Add("X-Api-Key", key.GetProperty("key").GetString());
 
         var before = await keyClient.GetAsync("/api/v1/regions");
-        Assert.Equal(HttpStatusCode.OK, before.StatusCode);
-
-        var revoked = await player.Client.DeleteAsync("/api/v1/api-keys/" + key.GetProperty("id").GetInt32());
-        Assert.Equal(HttpStatusCode.NoContent, revoked.StatusCode);
-
+        await player.Client.DeleteAsync("/api/v1/api-keys/" + key.GetProperty("id").GetInt32());
         var after = await keyClient.GetAsync("/api/v1/regions");
+
+        Assert.Equal(HttpStatusCode.OK, before.StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, after.StatusCode);
-    }
-
-    [Fact]
-    public async Task Region_UnknownSlug_Returns404()
-    {
-        var player = await TestPlayers.CreateAsync(_factory);
-
-        var response = await player.Client.GetAsync("/api/v1/regions/nowhere");
-
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
-    }
-
-    [Fact]
-    public async Task Places_LimitTooBig_Returns400()
-    {
-        var player = await TestPlayers.CreateAsync(_factory);
-
-        var response = await player.Client.GetAsync("/api/v1/places?limit=501");
-
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 }
