@@ -1,6 +1,6 @@
 namespace LeonidaScoutAPI.Services;
 
-// saves the photos in wwwroot/uploads, on Azure this can be swapped for blob storage
+// saves the photos in wwwroot/uploads when it runs on my laptop
 public class LocalPhotoStorage : IPhotoStorage
 {
     private readonly string _folder;

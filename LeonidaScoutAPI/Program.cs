@@ -93,7 +93,17 @@ public class Program
         builder.Services.AddScoped<IDiscoveryRepository, DiscoveryRepository>();
         builder.Services.AddScoped<IRatingRepository, RatingRepository>();
         builder.Services.AddScoped<IProgressRepository, ProgressRepository>();
-        builder.Services.AddScoped<IPhotoStorage, LocalPhotoStorage>();
+
+        // photos go to blob storage on Azure and to wwwroot/uploads on my laptop
+        if (string.IsNullOrEmpty(builder.Configuration["Storage:ConnectionString"]))
+        {
+            builder.Services.AddScoped<IPhotoStorage, LocalPhotoStorage>();
+        }
+        else
+        {
+            builder.Services.AddScoped<IPhotoStorage, BlobPhotoStorage>();
+        }
+
         builder.Services.AddScoped<ITokenService, TokenService>();
         builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 
@@ -158,18 +168,7 @@ public class Program
         }
 
         // Configure the HTTP request pipeline.
-        if (app.Environment.IsDevelopment())
-        {
-            app.MapOpenApi();
-            app.MapScalarApiReference(options =>
-            {
-                options.Title = "Leonida Scout API";
-                options.Theme = ScalarTheme.Purple;
-                options.Layout = ScalarLayout.Modern;
-                options.HideClientButton = true;
-            });
-        }
-        else
+        if (!app.Environment.IsDevelopment())
         {
             // hide the stack trace on server errors
             app.UseExceptionHandler(errorApp => errorApp.Run(async context =>
@@ -178,6 +177,16 @@ public class Program
                 await context.Response.WriteAsJsonAsync(ErrorDto.Create(500, "Something went wrong on the server."));
             }));
         }
+
+        // docs are on in Azure too so they can be checked online
+        app.MapOpenApi();
+        app.MapScalarApiReference(options =>
+        {
+            options.Title = "Leonida Scout API";
+            options.Theme = ScalarTheme.Purple;
+            options.Layout = ScalarLayout.Modern;
+            options.HideClientButton = true;
+        });
 
         // errors that come without a body like 401 or 429 also get my error format
         app.UseStatusCodePages(async statusCodeContext =>

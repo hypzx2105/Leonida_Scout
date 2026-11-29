@@ -13,3 +13,6 @@ riderModule.iml
 # Uploaded photos stay local
 LeonidaScoutAPI/wwwroot/uploads/*
 !LeonidaScoutAPI/wwwroot/uploads/.gitkeep
+
+# publish output for Azure
+publish/
