@@ -27,32 +27,32 @@ public static class SeedData
         {
             new Region
             {
-                Name = "Vice City", Slug = "vice-city", Colour = "#FF3D7F", CentreX = -700, CentreY = 500,
+                Name = "Vice City", Slug = "vice-city", Colour = "#F5C344", CentreX = -700, CentreY = 500,
                 Description = "The big city on the east coast, with the beaches and the islands in the bay."
             },
             new Region
             {
-                Name = "Leonida Keys", Slug = "leonida-keys", Colour = "#22D3EE", CentreX = -2700, CentreY = -6000,
+                Name = "Leonida Keys", Slug = "leonida-keys", Colour = "#3EC1C9", CentreX = -2700, CentreY = -6000,
                 Description = "The chain of small islands in the south, joined by long bridges."
             },
             new Region
             {
-                Name = "Grassrivers", Slug = "grassrivers", Colour = "#34D399", CentreX = -4900, CentreY = -2000,
+                Name = "Grassrivers", Slug = "grassrivers", Colour = "#8CC05A", CentreX = -4900, CentreY = -2000,
                 Description = "Swamps, mangroves and small towns in the south-west."
             },
             new Region
             {
-                Name = "Port Gellhorn", Slug = "port-gellhorn", Colour = "#A855F7", CentreX = -6500, CentreY = 3500,
+                Name = "Port Gellhorn", Slug = "port-gellhorn", Colour = "#EE7B3A", CentreX = -6500, CentreY = 3500,
                 Description = "The old port town on the west coast."
             },
             new Region
             {
-                Name = "Ambrosia", Slug = "ambrosia", Colour = "#FBBF24", CentreX = -2800, CentreY = 4100,
+                Name = "Ambrosia", Slug = "ambrosia", Colour = "#F2678F", CentreX = -2800, CentreY = 4100,
                 Description = "Farms and factories around the big lake in the middle of the state."
             },
             new Region
             {
-                Name = "Mount Kalaga", Slug = "mount-kalaga", Colour = "#FB923C", CentreX = -3500, CentreY = 7500,
+                Name = "Mount Kalaga", Slug = "mount-kalaga", Colour = "#7FA6E0", CentreX = -3500, CentreY = 7500,
                 Description = "Forests, rivers and hills in the north."
             }
         };
