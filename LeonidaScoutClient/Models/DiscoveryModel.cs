@@ -18,4 +18,18 @@ public class DiscoveryModel
     public int RatingCount { get; set; }
     public bool Verified { get; set; }
     public int DoneCount { get; set; }
+
+    // the enum comes as EasterEgg so this one is for showing it
+    public string TypeName
+    {
+        get
+        {
+            if (Type == "EasterEgg")
+            {
+                return "Easter egg";
+            }
+
+            return Type;
+        }
+    }
 }

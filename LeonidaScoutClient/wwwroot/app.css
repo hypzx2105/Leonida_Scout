@@ -12,6 +12,20 @@ body {
     background: var(--leonida-dark);
 }
 
+a {
+    color: var(--leonida-light);
+}
+
+a:hover {
+    color: var(--leonida-sunrise);
+}
+
+/* handwriting font only for the postcard bits */
+.signature {
+    font-family: "Yellowtail", cursive;
+    font-weight: 400;
+}
+
 /* flat colours, thick borders and hard shadows */
 .top-bar {
     position: fixed;
@@ -28,9 +42,9 @@ body {
     border-bottom: 3px solid var(--leonida-light);
 }
 
-.logo {
-    font-size: 1.4rem;
-    font-weight: 800;
+.logo, .logo:hover {
+    font-size: 1.25rem;
+    font-weight: 700;
     color: var(--leonida-light);
     text-decoration: none;
 }
@@ -96,6 +110,10 @@ body {
     background: var(--leonida-light);
 }
 
+.leaflet-popup-content a {
+    color: var(--leonida-dark);
+}
+
 .leaflet-control-attribution {
     color: var(--leonida-light) !important;
     background: rgba(18, 14, 30, 0.8) !important;
@@ -127,6 +145,127 @@ body {
     background: var(--leonida-panel);
     border: 3px solid var(--leonida-light);
     box-shadow: 4px 4px 0 var(--leonida-purple);
+}
+
+.page {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 96px 1.5rem 3rem;
+}
+
+h1 {
+    font-weight: 800;
+    margin-bottom: 1.5rem;
+}
+
+.page-signature {
+    margin: 0;
+    font-size: 1.6rem;
+    color: var(--leonida-sunrise);
+}
+
+.form-select, .form-control {
+    color: var(--leonida-light);
+    background-color: var(--leonida-panel);
+    border: 3px solid var(--leonida-light);
+    border-radius: 0;
+}
+
+/* no blue glow from bootstrap when you click them */
+.form-select:focus, .form-control:focus {
+    color: var(--leonida-light);
+    background-color: var(--leonida-panel);
+    border-color: var(--leonida-light);
+    box-shadow: none;
+}
+
+/* community cards look like postcards, each one in the colour of its region */
+.postcard {
+    display: block;
+    height: 100%;
+    color: var(--leonida-dark);
+    text-decoration: none;
+    background: var(--region);
+    border: 3px solid var(--leonida-light);
+    box-shadow: 6px 6px 0 var(--leonida-purple);
+}
+
+.postcard:hover {
+    color: var(--leonida-dark);
+    transform: translate(-2px, -2px);
+    box-shadow: 8px 8px 0 var(--leonida-purple);
+}
+
+.postcard img, .postcard .greetings {
+    width: 100%;
+    height: 170px;
+    object-fit: cover;
+    border-bottom: 3px solid var(--leonida-light);
+}
+
+/* front of the postcard when there is no photo */
+.greetings {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 1rem;
+    background: var(--leonida-panel);
+}
+
+.greetings .signature {
+    font-size: 1.5rem;
+    line-height: 1;
+    color: var(--leonida-light);
+}
+
+.greetings strong {
+    font-size: 1.7rem;
+    font-weight: 800;
+    line-height: 1.1;
+    text-transform: uppercase;
+    color: var(--region);
+}
+
+.postcard-body {
+    padding: 0.9rem;
+}
+
+.postcard-body h3 {
+    margin: 0.2rem 0 0.4rem;
+    font-size: 1.15rem;
+    font-weight: 800;
+}
+
+.type {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.postcard .stars {
+    color: var(--leonida-dark);
+}
+
+.detail-photo {
+    width: 100%;
+    height: 380px;
+    object-fit: cover;
+    border: 3px solid var(--leonida-light);
+    box-shadow: 6px 6px 0 var(--leonida-purple);
+}
+
+.detail-photo.greetings strong {
+    font-size: 2.6rem;
+}
+
+.region-line {
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--region);
+}
+
+.stars {
+    color: var(--leonida-salmon);
 }
 
 #blazor-error-ui {

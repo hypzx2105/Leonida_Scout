@@ -1,0 +1,41 @@
+@inject LeonidaApi Api
+
+<a class="postcard" href="@("discoveries/" + Discovery.Id)" style="--region: @Colour">
+    @if (Discovery.PhotoUrl != null)
+    {
+        <img src="@Api.GetPhotoUrl(Discovery.PhotoUrl)" alt="@Discovery.Title" />
+    }
+    else
+    {
+        <div class="greetings">
+            <span class="signature">Greetings from</span>
+            <strong>@Discovery.RegionName</strong>
+        </div>
+    }
+
+    <div class="postcard-body">
+        <div class="type">@Discovery.TypeName</div>
+
+        <h3>@Discovery.Title</h3>
+
+        <div>
+            <span class="stars">@Stars.Show(Discovery.AverageStars)</span>
+            @Discovery.RatingCount @(Discovery.RatingCount == 1 ? "rating" : "ratings")
+            @if (Discovery.Verified)
+            {
+                <strong>· Verified</strong>
+            }
+        </div>
+
+        <div class="small mt-1">by @Discovery.Author</div>
+    </div>
+</a>
+
+@code {
+    [Parameter]
+    public DiscoveryModel Discovery { get; set; } = null!;
+
+    // region colour from the API
+    [Parameter]
+    public string Colour { get; set; } = "#F4EFE6";
+}
