@@ -1,0 +1,142 @@
+:root {
+    --leonida-dark: #120E1E;
+    --leonida-panel: #1C1630;
+    --leonida-light: #F4EFE6;
+    --leonida-purple: #7C4DFF;
+    --leonida-salmon: #FF7A8A;
+    --leonida-cyan: #5EE6F0;
+    --leonida-sunrise: #FF9F43;
+}
+
+body {
+    background: var(--leonida-dark);
+}
+
+/* flat colours, thick borders and hard shadows */
+.top-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 60px;
+    z-index: 1100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 1.5rem;
+    background: var(--leonida-dark);
+    border-bottom: 3px solid var(--leonida-light);
+}
+
+.logo {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--leonida-light);
+    text-decoration: none;
+}
+
+.top-bar nav {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.top-bar nav a {
+    font-weight: 600;
+    color: var(--leonida-light);
+    text-decoration: none;
+    border-bottom: 3px solid transparent;
+}
+
+.top-bar nav a.active {
+    border-bottom-color: var(--leonida-salmon);
+}
+
+.map {
+    position: fixed;
+    top: 60px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.leaflet-container {
+    background: var(--leonida-dark);
+}
+
+.region-marker, .discovery-marker {
+    transform: rotate(45deg);
+    border: 3px solid var(--leonida-dark);
+    box-shadow: 2px 2px 0 var(--leonida-dark);
+}
+
+.region-marker {
+    width: 16px;
+    height: 16px;
+    margin: 3px;
+}
+
+.discovery-marker {
+    width: 20px;
+    height: 20px;
+    margin: 1px;
+    border-color: var(--leonida-light);
+}
+
+.leaflet-tooltip, .leaflet-popup-content-wrapper {
+    font-weight: 600;
+    color: var(--leonida-dark);
+    background: var(--leonida-light);
+    border: 2px solid var(--leonida-dark);
+    border-radius: 0;
+    box-shadow: 3px 3px 0 var(--leonida-purple);
+}
+
+.leaflet-popup-tip {
+    background: var(--leonida-light);
+}
+
+.leaflet-control-attribution {
+    color: var(--leonida-light) !important;
+    background: rgba(18, 14, 30, 0.8) !important;
+}
+
+.leaflet-control-attribution a {
+    color: var(--leonida-salmon);
+}
+
+.leaflet-bar {
+    border: 3px solid var(--leonida-light) !important;
+    border-radius: 0 !important;
+    box-shadow: 4px 4px 0 var(--leonida-purple) !important;
+}
+
+.leaflet-bar a {
+    color: var(--leonida-dark);
+    background: var(--leonida-light);
+    border-radius: 0 !important;
+}
+
+.map-message {
+    position: fixed;
+    left: 16px;
+    bottom: 16px;
+    z-index: 1100;
+    padding: 0.6rem 0.9rem;
+    font-weight: 600;
+    background: var(--leonida-panel);
+    border: 3px solid var(--leonida-light);
+    box-shadow: 4px 4px 0 var(--leonida-purple);
+}
+
+#blazor-error-ui {
+    display: none;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    z-index: 2000;
+    padding: 0.6rem 1.25rem;
+    color: var(--leonida-dark);
+    background: var(--leonida-salmon);
+}

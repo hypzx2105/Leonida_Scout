@@ -1,0 +1,39 @@
+@page "/"
+@inject LeonidaApi Api
+@inject IJSRuntime JS
+
+<PageTitle>Leonida Scout</PageTitle>
+
+<div id="map" class="map"></div>
+
+@if (_message != "")
+{
+    <div class="map-message">@_message</div>
+}
+
+@code {
+    private string _message = "";
+
+    // the map needs the div on the page first, so it starts after the first render
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        try
+        {
+            var regions = await Api.GetRegionsAsync();
+            var places = await Api.GetPlacesAsync();
+            var discoveries = await Api.GetDiscoveriesAsync("-createdAt");
+
+            await JS.InvokeVoidAsync("leonidaMap.start", regions, places, discoveries);
+        }
+        catch (HttpRequestException)
+        {
+            _message = "The map couldn't load. Check the API is running and the client has its key.";
+            StateHasChanged();
+        }
+    }
+}
