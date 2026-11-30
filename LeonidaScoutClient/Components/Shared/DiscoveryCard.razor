@@ -21,11 +21,12 @@
         <div>
             <span class="stars">@Stars.Show(Discovery.AverageStars)</span>
             @Discovery.RatingCount @(Discovery.RatingCount == 1 ? "rating" : "ratings")
-            @if (Discovery.Verified)
-            {
-                <strong>· Verified</strong>
-            }
         </div>
+
+        @if (Discovery.Verified)
+        {
+            <div class="fw-bold">Verified</div>
+        }
 
         <div class="small mt-1">by @Discovery.Author</div>
     </div>
