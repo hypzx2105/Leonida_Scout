@@ -1,5 +1,6 @@
 @page "/discoveries/{Id:int}"
 @inject LeonidaApi Api
+@inject NavigationManager Navigation
 
 <PageTitle>Discovery</PageTitle>
 
@@ -26,7 +27,7 @@
             </div>
 
             <div class="col-md-6">
-                <div class="region-line">@_discovery.RegionName · @_discovery.TypeName</div>
+                <div class="region-line">@_discovery.TypeName in @_discovery.RegionName</div>
 
                 <h1 class="mt-2">@_discovery.Title</h1>
                 <p>@_discovery.Description</p>
@@ -52,6 +53,50 @@
                 }
 
                 <p>@_discovery.DoneCount @(_discovery.DoneCount == 1 ? "player has" : "players have") done it</p>
+
+                @if (!Api.IsLoggedIn)
+                {
+                    <p><a href="login">Log in</a> to rate it or mark it as done.</p>
+                }
+                else
+                {
+                    @* the API doesn't let you rate your own post *@
+                    @if (_discovery.Author != Api.Username)
+                    {
+                        <div class="mb-3">
+                            <span class="fw-bold me-2">Rate it</span>
+                            @for (var i = 1; i <= 5; i++)
+                            {
+                                // copy i so each button keeps its own number
+                                var stars = i;
+                                <button class="star-button" @onclick="() => RateAsync(stars)">
+                                    @(stars <= _myStars ? "★" : "☆")
+                                </button>
+                            }
+                        </div>
+                    }
+
+                    <button class="button" @onclick="ToggleDoneAsync">
+                        @(_done ? "Mark as not done" : "Mark as done")
+                    </button>
+
+                    @if (_discovery.Author == Api.Username || Api.IsAdmin)
+                    {
+                        @if (_confirmDelete)
+                        {
+                            <button class="button button-delete ms-2" @onclick="DeleteAsync">Yes, delete it</button>
+                        }
+                        else
+                        {
+                            <button class="button button-plain ms-2" @onclick="() => _confirmDelete = true">Delete</button>
+                        }
+                    }
+
+                    @if (_error != "")
+                    {
+                        <p class="error mt-3">@_error</p>
+                    }
+                }
             </div>
         </div>
     }
@@ -64,6 +109,10 @@
     private DiscoveryModel? _discovery;
     private string _colour = "#F4EFE6";
     private string _message = "Loading...";
+    private string _error = "";
+    private bool _done;
+    private int _myStars;
+    private bool _confirmDelete;
 
     protected override async Task OnInitializedAsync()
     {
@@ -82,5 +131,55 @@
         {
             _colour = region.Colour;
         }
+
+        if (Api.IsLoggedIn)
+        {
+            _done = await Api.IsDoneAsync(_discovery);
+        }
+    }
+
+    private async Task RateAsync(int stars)
+    {
+        _error = await Api.RateAsync(Id, stars) ?? "";
+
+        if (_error == "")
+        {
+            _myStars = stars;
+            await ReloadAsync();
+        }
+    }
+
+    private async Task ToggleDoneAsync()
+    {
+        if (_done)
+        {
+            _error = await Api.UndoDoneAsync(Id) ?? "";
+        }
+        else
+        {
+            _error = await Api.MarkDoneAsync(Id) ?? "";
+        }
+
+        if (_error == "")
+        {
+            _done = !_done;
+            await ReloadAsync();
+        }
+    }
+
+    private async Task DeleteAsync()
+    {
+        _error = await Api.DeleteDiscoveryAsync(Id) ?? "";
+
+        if (_error == "")
+        {
+            Navigation.NavigateTo("feed");
+        }
+    }
+
+    // gets the new average and done count from the API
+    private async Task ReloadAsync()
+    {
+        _discovery = await Api.GetDiscoveryAsync(Id);
     }
 }
