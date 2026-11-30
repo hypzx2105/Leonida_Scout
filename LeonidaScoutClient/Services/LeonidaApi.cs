@@ -41,9 +41,34 @@ public class LeonidaApi
         return places;
     }
 
-    public async Task<List<DiscoveryModel>> GetDiscoveriesAsync(string sort)
+    public async Task<List<DiscoveryModel>> GetDiscoveriesAsync(string sort, string region = "")
     {
-        var feed = await _http.GetFromJsonAsync<PagedResult<DiscoveryModel>>("discoveries?limit=50&sort=" + sort);
+        var url = "discoveries?limit=50&sort=" + sort;
+
+        if (region != "")
+        {
+            url += "&region=" + region;
+        }
+
+        var feed = await _http.GetFromJsonAsync<PagedResult<DiscoveryModel>>(url);
         return feed?.Items ?? new List<DiscoveryModel>();
+    }
+
+    public async Task<DiscoveryModel?> GetDiscoveryAsync(int id)
+    {
+        var response = await _http.GetAsync("discoveries/" + id);
+
+        if (!response.IsSuccessStatusCode)
+        {
+            return null;
+        }
+
+        return await response.Content.ReadFromJsonAsync<DiscoveryModel>();
+    }
+
+    // local photos come back as a path like /uploads/photo.jpg so they need the API address in front, Azure ones are full links
+    public string GetPhotoUrl(string photoUrl)
+    {
+        return new Uri(_http.BaseAddress!, photoUrl).ToString();
     }
 }

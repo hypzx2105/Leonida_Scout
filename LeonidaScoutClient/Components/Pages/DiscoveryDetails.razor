@@ -1,0 +1,86 @@
+@page "/discoveries/{Id:int}"
+@inject LeonidaApi Api
+
+<PageTitle>Discovery</PageTitle>
+
+<div class="page">
+    @if (_discovery == null)
+    {
+        <p>@_message</p>
+    }
+    else
+    {
+        <div class="row g-5" style="--region: @_colour">
+            <div class="col-md-6">
+                @if (_discovery.PhotoUrl != null)
+                {
+                    <img class="detail-photo" src="@Api.GetPhotoUrl(_discovery.PhotoUrl)" alt="@_discovery.Title" />
+                }
+                else
+                {
+                    <div class="greetings detail-photo">
+                        <span class="signature">Greetings from</span>
+                        <strong>@_discovery.RegionName</strong>
+                    </div>
+                }
+            </div>
+
+            <div class="col-md-6">
+                <div class="region-line">@_discovery.RegionName · @_discovery.TypeName</div>
+
+                <h1 class="mt-2">@_discovery.Title</h1>
+                <p>@_discovery.Description</p>
+
+                <p class="small text-secondary">
+                    Posted by @_discovery.Author on @_discovery.CreatedAt.ToString("d MMM yyyy")
+                </p>
+
+                @if (!string.IsNullOrEmpty(_discovery.VideoUrl))
+                {
+                    <p><a href="@_discovery.VideoUrl" target="_blank">Watch the video</a></p>
+                }
+
+                <p class="mb-1">
+                    <span class="stars">@Stars.Show(_discovery.AverageStars)</span>
+                    @_discovery.AverageStars.ToString("0.0") from @_discovery.RatingCount
+                    @(_discovery.RatingCount == 1 ? "rating" : "ratings")
+                </p>
+
+                @if (_discovery.Verified)
+                {
+                    <p class="mb-1 fw-bold">Verified by the community</p>
+                }
+
+                <p>@_discovery.DoneCount @(_discovery.DoneCount == 1 ? "player has" : "players have") done it</p>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private DiscoveryModel? _discovery;
+    private string _colour = "#F4EFE6";
+    private string _message = "Loading...";
+
+    protected override async Task OnInitializedAsync()
+    {
+        _discovery = await Api.GetDiscoveryAsync(Id);
+
+        if (_discovery == null)
+        {
+            _message = "This discovery doesn't exist.";
+            return;
+        }
+
+        var regions = await Api.GetRegionsAsync();
+        var region = regions.FirstOrDefault(r => r.Slug == _discovery.RegionSlug);
+
+        if (region != null)
+        {
+            _colour = region.Colour;
+        }
+    }
+}
