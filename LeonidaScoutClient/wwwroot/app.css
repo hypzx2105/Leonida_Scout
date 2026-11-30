@@ -66,6 +66,16 @@ a:hover {
     border-bottom-color: var(--leonida-salmon);
 }
 
+/* log out is a button but looks like the links */
+.top-bar nav button {
+    padding: 0;
+    font-weight: 600;
+    color: var(--leonida-light);
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+}
+
 .map {
     position: fixed;
     top: 60px;
@@ -266,6 +276,67 @@ h1 {
 
 .stars {
     color: var(--leonida-salmon);
+}
+
+.star-button {
+    padding: 0 0.1rem;
+    font-size: 1.8rem;
+    line-height: 1;
+    color: var(--leonida-salmon);
+    background: none;
+    border: none;
+}
+
+/* panel for the forms */
+.box {
+    max-width: 460px;
+    margin: 0 auto;
+    padding: 2rem;
+    background: var(--leonida-panel);
+    border: 3px solid var(--leonida-light);
+    box-shadow: 6px 6px 0 var(--leonida-purple);
+}
+
+.form-text {
+    color: var(--leonida-light);
+    opacity: 0.7;
+}
+
+.error {
+    font-weight: 700;
+    color: var(--leonida-salmon);
+}
+
+/* buttons, same flat style as the cards */
+.button {
+    display: inline-block;
+    padding: 0.45rem 1.1rem;
+    font-weight: 700;
+    color: var(--leonida-dark);
+    background: var(--leonida-sunrise);
+    border: 3px solid var(--leonida-light);
+    border-radius: 0;
+    box-shadow: 4px 4px 0 var(--leonida-purple);
+    text-decoration: none;
+}
+
+.button:hover {
+    color: var(--leonida-dark);
+    transform: translate(-1px, -1px);
+    box-shadow: 5px 5px 0 var(--leonida-purple);
+}
+
+.button:disabled {
+    opacity: 0.6;
+}
+
+.button-plain, .button-plain:hover {
+    color: var(--leonida-light);
+    background: transparent;
+}
+
+.button-delete {
+    background: var(--leonida-salmon);
 }
 
 #blazor-error-ui {

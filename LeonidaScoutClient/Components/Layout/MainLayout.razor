@@ -1,4 +1,6 @@
 @inherits LayoutComponentBase
+@inject LeonidaApi Api
+@inject NavigationManager Navigation
 
 <header class="top-bar">
     <a class="logo" href="">Leonida Scout</a>
@@ -6,9 +8,26 @@
     <nav>
         <NavLink href="" Match="NavLinkMatch.All">Map</NavLink>
         <NavLink href="feed">Feed</NavLink>
+
+        @if (Api.IsLoggedIn)
+        {
+            <button @onclick="LogOut">Log out</button>
+        }
+        else
+        {
+            <NavLink href="login">Log in</NavLink>
+        }
     </nav>
 </header>
 
 <main>
     @Body
 </main>
+
+@code {
+    // reloading the page gives a new LeonidaApi with no token, so that logs you out
+    private void LogOut()
+    {
+        Navigation.NavigateTo("", forceLoad: true);
+    }
+}

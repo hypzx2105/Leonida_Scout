@@ -1,0 +1,52 @@
+@page "/login"
+@inject LeonidaApi Api
+@inject NavigationManager Navigation
+
+<PageTitle>Log in</PageTitle>
+
+<div class="page">
+    <div class="box">
+        <p class="signature page-signature">See you in Leonida</p>
+        <h1>Log in</h1>
+
+        <form @onsubmit="LogInAsync">
+            <div class="mb-3">
+                <label class="form-label" for="email">Email</label>
+                <input id="email" class="form-control" type="email" @bind="_email" @bind:event="oninput" />
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label" for="password">Password</label>
+                <input id="password" class="form-control" type="password" @bind="_password" @bind:event="oninput" />
+            </div>
+
+            @if (_error != "")
+            {
+                <p class="error">@_error</p>
+            }
+
+            <button class="button" type="submit" disabled="@_busy">Log in</button>
+        </form>
+
+        <p class="mt-4 mb-0">No account yet? <a href="register">Register here</a></p>
+    </div>
+</div>
+
+@code {
+    private string _email = "";
+    private string _password = "";
+    private string _error = "";
+    private bool _busy;
+
+    private async Task LogInAsync()
+    {
+        _busy = true;
+        _error = await Api.LoginAsync(_email, _password) ?? "";
+        _busy = false;
+
+        if (_error == "")
+        {
+            Navigation.NavigateTo("");
+        }
+    }
+}
