@@ -398,7 +398,7 @@ h2 {
     font-size: 9px;
 }
 
-.map-box a {
+.map-box > a {
     display: block;
     padding-top: 0.5rem;
     font-weight: 700;
