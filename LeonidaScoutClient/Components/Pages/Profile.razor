@@ -71,16 +71,24 @@
     // runs again if you go from one profile to another
     protected override async Task OnParametersSetAsync()
     {
-        _profile = await Api.GetProfileAsync(Username);
-
-        if (_profile == null)
+        try
         {
-            _message = "There is no player called " + Username + ".";
-            return;
-        }
+            _profile = await Api.GetProfileAsync(Username);
 
-        _regions = await Api.GetRegionsAsync();
-        _discoveries = await Api.GetDiscoveriesAsync("-createdAt", "", Username);
+            if (_profile == null)
+            {
+                _message = "There is no player called " + Username + ".";
+                return;
+            }
+
+            _regions = await Api.GetRegionsAsync();
+            _discoveries = await Api.GetDiscoveriesAsync("-createdAt", "", Username);
+        }
+        catch (HttpRequestException)
+        {
+            _profile = null;
+            _message = "Couldn't reach the API, try again in a moment.";
+        }
     }
 
     private string GetColour(string regionSlug)

@@ -23,7 +23,11 @@
         </select>
     </div>
 
-    @if (_discoveries.Count == 0)
+    @if (_error != "")
+    {
+        <p class="error">@_error</p>
+    }
+    else if (_discoveries.Count == 0)
     {
         <p class="text-secondary">Nothing posted here yet.</p>
     }
@@ -43,16 +47,34 @@
     private List<RegionModel> _regions = new List<RegionModel>();
     private string _sort = "-createdAt";
     private string _region = "";
+    private string _error = "";
 
     protected override async Task OnInitializedAsync()
     {
-        _regions = await Api.GetRegionsAsync();
+        try
+        {
+            _regions = await Api.GetRegionsAsync();
+        }
+        catch (HttpRequestException)
+        {
+            _error = "Couldn't reach the API, try again in a moment.";
+            return;
+        }
+
         await LoadAsync();
     }
 
     private async Task LoadAsync()
     {
-        _discoveries = await Api.GetDiscoveriesAsync(_sort, _region);
+        try
+        {
+            _discoveries = await Api.GetDiscoveriesAsync(_sort, _region);
+            _error = "";
+        }
+        catch (HttpRequestException)
+        {
+            _error = "Couldn't reach the API, try again in a moment.";
+        }
     }
 
     private string GetColour(string regionSlug)
