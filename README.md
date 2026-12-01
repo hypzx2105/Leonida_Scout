@@ -6,6 +6,27 @@ SD4 Service Oriented Architecture, CA2 (DkIT 2026/27).
 
 Fan project, not connected to Rockstar Games or Take-Two Interactive.
 
+**Live on Azure**
+
+- Client: https://leonidascout-iker.azurewebsites.net
+- API docs: https://leonidascout-api-iker.azurewebsites.net/scalar
+
+They run on the free plan, so the first load after a while can take a minute while the app wakes up.
+
+## Screenshots
+
+| Map | Community feed |
+| --- | --- |
+| ![Map with the discoveries of each region](docs/screenshots/map.jpg) | ![Community feed](docs/screenshots/feed.jpg) |
+
+| Discovery | Player profile |
+| --- | --- |
+| ![Discovery page with the photo and a small map](docs/screenshots/discovery.jpg) | ![Player profile with the wanted level and badge](docs/screenshots/profile.jpg) |
+
+| Progress | API docs on Azure |
+| --- | --- |
+| ![Progress in each region](docs/screenshots/progress.jpg) | ![Scalar docs of the API](docs/screenshots/api-docs.jpg) |
+
 ## Main features
 
 - Map data for the 6 regions of Leonida (over 800 named places), protected with an API key
@@ -14,10 +35,32 @@ Fan project, not connected to Rockstar Games or Take-Two Interactive.
 - Progress bar per region, based on what the community has found
 - Reputation and badges for each player
 - Login with email and password (JWT)
+- Blazor client with the map, the community feed, discovery pages with the photo, video and a small map, progress per region and player profiles
 
 ## Tech
 
-ASP.NET Core Web API (.NET 10), Entity Framework Core with SQLite, JWT authentication, Scalar for the API docs, xUnit and Postman for testing, Blazor WebAssembly client, hosted on Azure.
+ASP.NET Core Web API (.NET 10), Entity Framework Core with SQLite, JWT authentication, Scalar for the API docs, xUnit and Postman for testing, Blazor Web App client (interactive server) with Bootstrap and Leaflet for the map, hosted on Azure App Service with the photos in Azure Blob Storage.
+
+## Projects
+
+- `LeonidaScoutAPI` the web service
+- `LeonidaScoutAPI.Tests` unit tests and API tests with xUnit
+- `LeonidaScoutClient` the Blazor client, it only talks to the API through `Services/LeonidaApi.cs`
+- `Postman` the Postman collection
+
+## Patterns
+
+- **Repository**: each controller uses a repository interface for the database, so the controllers have no EF code in them
+- **Strategy**: the feed sorts (newest, oldest, title, top rated, trending) are classes with the same interface, picked from the `sort` value in `DiscoverySorts`
+- **Adapter for the photo storage**: `IPhotoStorage` has a local version that saves to `wwwroot/uploads` and a Blob Storage version for Azure. Program.cs picks one depending on whether there is a storage connection string
+- **DTOs** so the database models are never sent straight out, and one error format (`ErrorDto`) for every error
+
+## Auth
+
+- Players log in with email and password and get a JWT. Posting, rating, marking as done and the progress endpoints need it
+- The map data (regions and places) needs a JWT or an API key in the `X-Api-Key` header. A logged in player can create keys at `POST /api/v1/api-keys`, only the hash is saved
+- The client has its own API key so the map works before you log in. It is kept in user secrets on my laptop and in an app setting on Azure, never in the code
+- Max 100 requests a minute for each key, or each IP if there is no key, after that it returns 429
 
 ## Use cases and acceptance criteria
 
@@ -81,7 +124,63 @@ When the API starts for the first time, `SeedData.cs` adds the 6 regions and loa
 
 ## Running it
 
-To do.
+You need the .NET 10 SDK.
+
+1. Start the API: `dotnet run --project LeonidaScoutAPI`. It creates `LeonidaScout.db`, runs the migrations and adds the regions, the places and an admin account from `appsettings.Development.json`. The docs open at http://localhost:5246/scalar
+2. Log in in Scalar with the admin account, copy the token, and create an API key with `POST /api/v1/api-keys`
+3. Give the key to the client:
+   ```
+   cd LeonidaScoutClient
+   dotnet user-secrets set "Api:Key" "your key"
+   ```
+4. Start the client: `dotnet run --project LeonidaScoutClient` and open http://localhost:5280
+
+## Tests
+
+`dotnet test` runs 20 tests. The unit tests cover the reputation rules, the region finder, the video link check and the sorts. The API tests start the whole API with `WebApplicationFactory` and a new SQLite file for each run.
+
+The Postman collection in `Postman/` has every endpoint in order, from register to clean up. Set `baseUrl` to the local or the Azure address.
+
+## Azure
+
+- Resource group `leonida-scout` in Sweden Central, both apps on one F1 Linux plan. North and West Europe had no free quota for my subscription
+- API: `leonidascout-api-iker`, client: `leonidascout-iker` (websockets on for Blazor)
+- Storage account `leonidascoutphotos` with a public `photos` container
+- The JWT key, admin password, storage connection string and the client API key are app settings, not in the code
+- Deploy: `dotnet publish -c Release`, zip the output and `az webapp deploy --type zip`
+
+## Client design
+
+Flat colours, thick borders and hard shadows. Each region has its own colour, it comes from the API so the map and the cards always match. The handwriting font on the postcards is [Yellowtail](https://fonts.google.com/specimen/Yellowtail) from Google Fonts.
+
+The map background is the Yanis v16 community map from [GTADB](https://gtadb.org), CC BY 4.0, recoloured to fit the site.
+
+## Demo data on the live site
+
+The players and posts on the Azure site were added through the API to show how it looks with a community. The photos are real places in Florida that the regions are based on, from Wikimedia Commons:
+
+- Lifeguard tower in Miami Beach, Elbert Hampton, CC0
+- Boulevard Hotel neon sign, Radomianin, public domain
+- Miami skyline across Biscayne Bay, Wilfredor, CC0
+- Stiltsville Dawn, joiseyshowaa, CC BY-SA 2.0
+- Seven Mile Bridge aerial, US Department of Transportation, public domain
+- Pickle Barrel Wreck, Jstuby, CC0
+- Southernmost point Key West, John Margolies, public domain
+- Everglades airboat, Cacophony, CC BY 2.5
+- Alligators at the Everglades Alligator Farm, Daderot, CC0
+- Airboat near Everglades City, qwesy qwesy, CC BY 3.0
+- Anhinga Trail Boardwalk, Everglades NPS, public domain
+- Miss Key West at Key West Bight, Julian Lupyan, CC0
+- Fort Pickens, Jsweida, CC BY-SA 3.0
+- Pensacola Beach gulf pier, Jackmendolla, CC BY-SA 4.0
+- Port St Joe, Maggie Parke, CC BY-SA 4.0
+- Canal Point sugarcane from the air, Andrew Migneault, public domain
+- Lake Okeechobee Scenic Trail at Pahokee, RicoRico, CC BY 4.0
+- Ginnie Springs, Mistoffeles, CC BY-SA 4.0
+- Falling Waters State Park, Balon Greyjoy, CC0
+- Central Fire Tower in Ocala National Forest, DanTD, CC BY-SA 4.0
+
+The video links are the official GTA VI trailers on the Rockstar Games YouTube channel, they are only linked, not copied.
 
 ## References
 
@@ -90,3 +189,7 @@ To do.
 - EF Core docs: https://learn.microsoft.com/ef/core/
 - Seeding the database (Microsoft Learn, MVC tutorial part 5): https://learn.microsoft.com/en-us/aspnet/core/tutorials/first-mvc-app/working-with-sql
 - GTADB community map: https://github.com/rolux/gtadb.org
+- Blazor docs, calling .NET from JavaScript: https://learn.microsoft.com/aspnet/core/blazor/javascript-interoperability/call-dotnet-from-javascript
+- Leaflet docs: https://leafletjs.com/reference.html
+- Azure App Service zip deploy: https://learn.microsoft.com/azure/app-service/deploy-zip
+- Azure Blob Storage with .NET: https://learn.microsoft.com/azure/storage/blobs/storage-quickstart-blobs-dotnet

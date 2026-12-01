@@ -9,3 +9,10 @@ riderModule.iml
 *.db
 *.db-shm
 *.db-wal
+
+# Uploaded photos stay local
+LeonidaScoutAPI/wwwroot/uploads/*
+!LeonidaScoutAPI/wwwroot/uploads/.gitkeep
+
+# publish output for Azure
+publish/

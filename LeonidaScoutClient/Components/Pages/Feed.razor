@@ -1,0 +1,85 @@
+@page "/feed"
+@inject LeonidaApi Api
+
+<PageTitle>Feed</PageTitle>
+
+<div class="page">
+    <p class="signature page-signature">Wish you were here</p>
+    <h1>Community feed</h1>
+
+    <div class="d-flex gap-3 mb-4">
+        <select class="form-select w-auto" @bind="_sort" @bind:after="LoadAsync">
+            <option value="-createdAt">Newest</option>
+            <option value="-rating">Top rated</option>
+            <option value="trending">Trending</option>
+        </select>
+
+        <select class="form-select w-auto" @bind="_region" @bind:after="LoadAsync">
+            <option value="">All regions</option>
+            @foreach (var region in _regions)
+            {
+                <option value="@region.Slug">@region.Name</option>
+            }
+        </select>
+    </div>
+
+    @if (_error != "")
+    {
+        <p class="error">@_error</p>
+    }
+    else if (_discoveries.Count == 0)
+    {
+        <p class="text-secondary">Nothing posted here yet.</p>
+    }
+
+    <div class="row g-4">
+        @foreach (var discovery in _discoveries)
+        {
+            <div class="col-md-6 col-lg-4">
+                <DiscoveryCard Discovery="discovery" Colour="@GetColour(discovery.RegionSlug)" />
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    private List<DiscoveryModel> _discoveries = new List<DiscoveryModel>();
+    private List<RegionModel> _regions = new List<RegionModel>();
+    private string _sort = "-createdAt";
+    private string _region = "";
+    private string _error = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _regions = await Api.GetRegionsAsync();
+        }
+        catch (HttpRequestException)
+        {
+            _error = "Couldn't reach the API, try again in a moment.";
+            return;
+        }
+
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            _discoveries = await Api.GetDiscoveriesAsync(_sort, _region);
+            _error = "";
+        }
+        catch (HttpRequestException)
+        {
+            _error = "Couldn't reach the API, try again in a moment.";
+        }
+    }
+
+    private string GetColour(string regionSlug)
+    {
+        var region = _regions.FirstOrDefault(r => r.Slug == regionSlug);
+        return region?.Colour ?? "#F4EFE6";
+    }
+}

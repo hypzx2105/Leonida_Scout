@@ -6,7 +6,7 @@ namespace LeonidaScoutAPI.DTOs;
 // filters for GET /places
 public class PlaceQueryDto
 {
-    // slug, e.g. vice-city
+    // region slug like vice-city
     public string? Region { get; set; }
 
     public PlaceCategory? Category { get; set; }

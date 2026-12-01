@@ -1,0 +1,207 @@
+@page "/discoveries/{Id:int}"
+@inject LeonidaApi Api
+@inject NavigationManager Navigation
+
+<PageTitle>Discovery</PageTitle>
+
+<div class="page">
+    @if (_discovery == null)
+    {
+        <p>@_message</p>
+    }
+    else
+    {
+        <div class="row g-5" style="--region: @_colour">
+            <div class="col-md-6">
+                @if (_discovery.PhotoUrl != null)
+                {
+                    <img class="detail-photo" src="@Api.GetPhotoUrl(_discovery.PhotoUrl)" alt="@_discovery.Title" />
+                }
+                else
+                {
+                    <div class="greetings detail-photo">
+                        <span class="signature">Greetings from</span>
+                        <strong>@_discovery.RegionName</strong>
+                    </div>
+                }
+
+                @if (!string.IsNullOrEmpty(_discovery.VideoUrl))
+                {
+                    <iframe class="video mt-4" src="@VideoEmbed.GetUrl(_discovery.VideoUrl)" title="Video of @_discovery.Title"
+                            referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                }
+            </div>
+
+            <div class="col-md-6">
+                <div class="region-line">@_discovery.TypeName in @_discovery.RegionName</div>
+
+                <h1 class="mt-2">@_discovery.Title</h1>
+                <p>@_discovery.Description</p>
+
+                <p class="small text-secondary">
+                    Posted by <a href="@("players/" + _discovery.Author)">@_discovery.Author</a> on @_discovery.CreatedAt.ToString("d MMM yyyy")
+                </p>
+
+                @* rating, done and delete all in one box so it is easy to see *@
+                <div class="rating-box">
+                    <div>
+                        <span class="rating-big">@_discovery.AverageStars.ToString("0.0")</span>
+                        <span class="stars">@Stars.Show(_discovery.AverageStars)</span>
+                        from @_discovery.RatingCount @(_discovery.RatingCount == 1 ? "rating" : "ratings")
+                    </div>
+
+                    @if (_discovery.Verified)
+                    {
+                        <div class="fw-bold">Verified by the community</div>
+                    }
+
+                    <div class="mb-3">@_discovery.DoneCount @(_discovery.DoneCount == 1 ? "player has" : "players have") done it</div>
+
+                    @if (!Api.IsLoggedIn)
+                    {
+                        <p class="mb-2">Log in to rate it and mark it as done.</p>
+                        <a class="button" href="login">Log in</a>
+                    }
+                    else
+                    {
+                        @* the API doesn't let you rate your own post *@
+                        @if (_discovery.Author != Api.Username)
+                        {
+                            <div class="rating-label">Your rating</div>
+                            <div class="rate-buttons">
+                                @for (var i = 1; i <= 5; i++)
+                                {
+                                    // copy i so each button keeps its own number
+                                    var stars = i;
+                                    <button @onclick="() => RateAsync(stars)">@(stars <= _myStars ? "★" : "☆")</button>
+                                }
+                            </div>
+                            <p class="small mt-2">Click a star to rate. Verified means 3 or more ratings with an average of 4 or more.</p>
+                        }
+                        else
+                        {
+                            <p class="small">This is your post, other players can rate it.</p>
+                        }
+
+                        <button class="button" @onclick="ToggleDoneAsync">
+                            @(_done ? "Mark as not done" : "Mark as done")
+                        </button>
+
+                        @if (_discovery.Author == Api.Username || Api.IsAdmin)
+                        {
+                            @if (_confirmDelete)
+                            {
+                                <button class="button button-delete ms-2" @onclick="DeleteAsync">Yes, delete it</button>
+                            }
+                            else
+                            {
+                                <button class="button button-plain ms-2" @onclick="() => _confirmDelete = true">Delete</button>
+                            }
+                        }
+
+                        @if (_error != "")
+                        {
+                            <p class="error mt-3 mb-0">@_error</p>
+                        }
+                    }
+                </div>
+
+                <div class="map-box mt-4">
+                    <MiniMap X="_discovery.X" Y="_discovery.Y" Colour="@_colour" />
+                    <a href="@("/?discovery=" + _discovery.Id)">Open on the map</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private DiscoveryModel? _discovery;
+    private string _colour = "#F4EFE6";
+    private string _message = "Loading...";
+    private string _error = "";
+    private bool _done;
+    private int _myStars;
+    private bool _confirmDelete;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // if the API is down or busy the page shows a message instead of breaking
+        try
+        {
+            _discovery = await Api.GetDiscoveryAsync(Id);
+
+            if (_discovery == null)
+            {
+                _message = "This discovery doesn't exist.";
+                return;
+            }
+
+            var regions = await Api.GetRegionsAsync();
+            var region = regions.FirstOrDefault(r => r.Slug == _discovery.RegionSlug);
+
+            if (region != null)
+            {
+                _colour = region.Colour;
+            }
+
+            if (Api.IsLoggedIn)
+            {
+                _done = await Api.IsDoneAsync(_discovery);
+            }
+        }
+        catch (HttpRequestException)
+        {
+            _discovery = null;
+            _message = "Couldn't reach the API, try again in a moment.";
+        }
+    }
+
+    private async Task RateAsync(int stars)
+    {
+        _error = await Api.RateAsync(Id, stars) ?? "";
+
+        if (_error == "")
+        {
+            _myStars = stars;
+            await ReloadAsync();
+        }
+    }
+
+    private async Task ToggleDoneAsync()
+    {
+        if (_done)
+        {
+            _error = await Api.UndoDoneAsync(Id) ?? "";
+        }
+        else
+        {
+            _error = await Api.MarkDoneAsync(Id) ?? "";
+        }
+
+        if (_error == "")
+        {
+            _done = !_done;
+            await ReloadAsync();
+        }
+    }
+
+    private async Task DeleteAsync()
+    {
+        _error = await Api.DeleteDiscoveryAsync(Id) ?? "";
+
+        if (_error == "")
+        {
+            Navigation.NavigateTo("feed");
+        }
+    }
+
+    // gets the new average and done count from the API
+    private async Task ReloadAsync()
+    {
+        _discovery = await Api.GetDiscoveryAsync(Id);
+    }
+}

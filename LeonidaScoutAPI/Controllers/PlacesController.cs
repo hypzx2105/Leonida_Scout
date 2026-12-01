@@ -1,11 +1,13 @@
 using LeonidaScoutAPI.DTOs;
 using LeonidaScoutAPI.Repositories;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LeonidaScoutAPI.Controllers;
 
 [Route("api/v1/places")]
 [ApiController]
+[Authorize(Policy = "MapAccess")]
 public class PlacesController : ControllerBase
 {
     private readonly IPlaceRepository _placeRepository;
@@ -16,11 +18,9 @@ public class PlacesController : ControllerBase
     }
 
     /// <summary>
-    /// Get places, with filters and paging
+    /// Get places
     /// </summary>
     [HttpGet]
-    [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<PagedResultDto<PlaceDto>>> GetPlaces([FromQuery] PlaceQueryDto query)
     {
         return await _placeRepository.GetPlacesAsync(query);
@@ -30,8 +30,6 @@ public class PlacesController : ControllerBase
     /// Get a place by id
     /// </summary>
     [HttpGet("{id:int}")]
-    [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<PlaceDto>> GetPlace(int id)
     {
         var place = await _placeRepository.GetByIdAsync(id);

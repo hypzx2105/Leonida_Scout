@@ -1,44 +1,6 @@
 @LeonidaScoutAPI_HostAddress = http://localhost:5246
 
-### All regions
-GET {{LeonidaScoutAPI_HostAddress}}/api/v1/regions
-Accept: application/json
-
-### One region
-GET {{LeonidaScoutAPI_HostAddress}}/api/v1/regions/vice-city
-Accept: application/json
-
-### Wrong region (404)
-GET {{LeonidaScoutAPI_HostAddress}}/api/v1/regions/liberty-city
-Accept: application/json
-
-### Vice City places, page 1
-GET {{LeonidaScoutAPI_HostAddress}}/api/v1/places?region=vice-city&limit=20&offset=0
-Accept: application/json
-
-### Vice City places, page 2
-GET {{LeonidaScoutAPI_HostAddress}}/api/v1/places?region=vice-city&limit=20&offset=20
-Accept: application/json
-
-### Only businesses
-GET {{LeonidaScoutAPI_HostAddress}}/api/v1/places?category=Business
-Accept: application/json
-
-### Search hotels
-GET {{LeonidaScoutAPI_HostAddress}}/api/v1/places?search=hotel
-Accept: application/json
-
-### Limit too big (400)
-GET {{LeonidaScoutAPI_HostAddress}}/api/v1/places?limit=1000
-Accept: application/json
-
-### One place
-GET {{LeonidaScoutAPI_HostAddress}}/api/v1/places/1
-Accept: application/json
-
-### Wrong place id (404)
-GET {{LeonidaScoutAPI_HostAddress}}/api/v1/places/99999
-Accept: application/json
+# run Login first, the map requests need the token or the API key
 
 ### Register
 POST {{LeonidaScoutAPI_HostAddress}}/api/v1/auth/register
@@ -50,7 +12,7 @@ Content-Type: application/json
   "password": "Password123"
 }
 
-### Register same email (409)
+### Register with the same email, 409
 POST {{LeonidaScoutAPI_HostAddress}}/api/v1/auth/register
 Content-Type: application/json
 
@@ -60,7 +22,7 @@ Content-Type: application/json
   "password": "Password123"
 }
 
-### Register bad data (400)
+### Register with bad data, 400
 POST {{LeonidaScoutAPI_HostAddress}}/api/v1/auth/register
 Content-Type: application/json
 
@@ -70,7 +32,7 @@ Content-Type: application/json
   "password": "123"
 }
 
-### Login (saves the token)
+### Login, saves the token
 POST {{LeonidaScoutAPI_HostAddress}}/api/v1/auth/login
 Content-Type: application/json
 
@@ -83,7 +45,7 @@ Content-Type: application/json
     client.global.set("token", response.body.token);
 %}
 
-### Wrong password (401)
+### Wrong password, 401
 POST {{LeonidaScoutAPI_HostAddress}}/api/v1/auth/login
 Content-Type: application/json
 
@@ -92,17 +54,272 @@ Content-Type: application/json
   "password": "WrongPassword"
 }
 
-### Me (run login first)
+### Admin login, saves the admin token
+POST {{LeonidaScoutAPI_HostAddress}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@leonidascout.dev",
+  "password": "AdminPass123"
+}
+
+> {%
+    client.global.set("adminToken", response.body.token);
+%}
+
+### Me
 GET {{LeonidaScoutAPI_HostAddress}}/api/v1/users/me
 Authorization: Bearer {{token}}
 
-### Me without token (401)
+### Me without a token, 401
 GET {{LeonidaScoutAPI_HostAddress}}/api/v1/users/me
 
 ### Public profile
 GET {{LeonidaScoutAPI_HostAddress}}/api/v1/users/player_one
 Accept: application/json
 
-### Unknown url (404 in the error format)
+### Create an API key, saves the key
+POST {{LeonidaScoutAPI_HostAddress}}/api/v1/api-keys
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "My test key"
+}
+
+> {%
+    client.global.set("apiKey", response.body.key);
+    client.global.set("apiKeyId", response.body.id);
+%}
+
+### My API keys
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/api-keys
+Authorization: Bearer {{token}}
+
+### All regions with the API key
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/regions
+X-Api-Key: {{apiKey}}
+
+### All regions with the token
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/regions
+Authorization: Bearer {{token}}
+
+### Regions with no key or token, 401
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/regions
+
+### Regions with a fake key, 401
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/regions
+X-Api-Key: ls_fake
+
+### One region
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/regions/vice-city
+X-Api-Key: {{apiKey}}
+
+### Wrong region, 404
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/regions/liberty-city
+X-Api-Key: {{apiKey}}
+
+### Vice City places, page 1
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/places?region=vice-city&limit=20&offset=0
+X-Api-Key: {{apiKey}}
+
+### Vice City places, page 2
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/places?region=vice-city&limit=20&offset=20
+X-Api-Key: {{apiKey}}
+
+### Only businesses
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/places?category=Business
+X-Api-Key: {{apiKey}}
+
+### Search hotels
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/places?search=hotel
+X-Api-Key: {{apiKey}}
+
+### Limit too big, 400
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/places?limit=1000
+X-Api-Key: {{apiKey}}
+
+### One place
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/places/1
+X-Api-Key: {{apiKey}}
+
+### Wrong place id, 404
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/places/99999
+X-Api-Key: {{apiKey}}
+
+### Revoke the key
+DELETE {{LeonidaScoutAPI_HostAddress}}/api/v1/api-keys/{{apiKeyId}}
+Authorization: Bearer {{token}}
+
+### Regions with the revoked key, 401
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/regions
+X-Api-Key: {{apiKey}}
+
+### Unknown url, 404
 GET {{LeonidaScoutAPI_HostAddress}}/api/v1/nothing-here
+Accept: application/json
+
+### Post a discovery, saves the id
+POST {{LeonidaScoutAPI_HostAddress}}/api/v1/discoveries
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "Mural under the causeway",
+  "description": "Painted wall under the bridge, you can only see it from a boat.",
+  "type": "EasterEgg",
+  "x": 1950,
+  "y": 1300,
+  "videoUrl": "https://youtu.be/abc123"
+}
+
+> {%
+    client.global.set("discoveryId", response.body.id);
+%}
+
+### Post without a token, 401
+POST {{LeonidaScoutAPI_HostAddress}}/api/v1/discoveries
+Content-Type: application/json
+
+{
+  "title": "No token",
+  "description": "Should not work",
+  "type": "Secret",
+  "x": 0,
+  "y": 0
+}
+
+### Post bad data, 400
+POST {{LeonidaScoutAPI_HostAddress}}/api/v1/discoveries
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "",
+  "description": "Outside the map and a vimeo link",
+  "x": 99999,
+  "y": 0,
+  "videoUrl": "https://vimeo.com/123"
+}
+
+### Feed, no login needed
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/discoveries
+Accept: application/json
+
+### Feed, Vice City only, newest first
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/discoveries?region=vice-city&sort=-createdAt&limit=10
+Accept: application/json
+
+### Feed sorted by title
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/discoveries?sort=title
+Accept: application/json
+
+### Feed with a wrong sort, 400
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/discoveries?sort=random
+Accept: application/json
+
+### One discovery
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/discoveries/{{discoveryId}}
+Accept: application/json
+
+### Edit my discovery, 204
+PUT {{LeonidaScoutAPI_HostAddress}}/api/v1/discoveries/{{discoveryId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "Mural under the causeway (updated)",
+  "description": "Painted wall under the bridge, easier to see at night.",
+  "type": "EasterEgg",
+  "x": 1955,
+  "y": 1295,
+  "videoUrl": "https://youtu.be/abc123"
+}
+
+### Upload a photo
+POST {{LeonidaScoutAPI_HostAddress}}/api/v1/discoveries/{{discoveryId}}/photo
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=photoBoundary
+
+--photoBoundary
+Content-Disposition: form-data; name="photo"; filename="test-photo.png"
+Content-Type: image/png
+
+< ./TestFiles/test-photo.png
+--photoBoundary--
+
+### Rate my own discovery, 403
+PUT {{LeonidaScoutAPI_HostAddress}}/api/v1/discoveries/{{discoveryId}}/rating
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "stars": 5
+}
+
+### Admin rates it 4 stars
+PUT {{LeonidaScoutAPI_HostAddress}}/api/v1/discoveries/{{discoveryId}}/rating
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "stars": 4
+}
+
+### Rate with 6 stars, 400
+PUT {{LeonidaScoutAPI_HostAddress}}/api/v1/discoveries/{{discoveryId}}/rating
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "stars": 6
+}
+
+### Feed, top rated
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/discoveries?sort=-rating
+Accept: application/json
+
+### Feed, trending
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/discoveries?sort=trending
+Accept: application/json
+
+### Mark it as done
+PUT {{LeonidaScoutAPI_HostAddress}}/api/v1/discoveries/{{discoveryId}}/completion
+Authorization: Bearer {{token}}
+
+### My progress
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/users/me/progress
+Authorization: Bearer {{token}}
+
+### Undo it
+DELETE {{LeonidaScoutAPI_HostAddress}}/api/v1/discoveries/{{discoveryId}}/completion
+Authorization: Bearer {{token}}
+
+### What I haven't done in Vice City
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/users/me/progress/vice-city
+Authorization: Bearer {{token}}
+
+### Profile with wanted level and badge
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/users/player_one
+Accept: application/json
+
+### Admin tries to edit it, 403
+PUT {{LeonidaScoutAPI_HostAddress}}/api/v1/discoveries/{{discoveryId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "title": "Admin edit",
+  "description": "Should not work",
+  "type": "Other",
+  "x": 0,
+  "y": 0
+}
+
+### Admin deletes it, 204
+DELETE {{LeonidaScoutAPI_HostAddress}}/api/v1/discoveries/{{discoveryId}}
+Authorization: Bearer {{adminToken}}
+
+### Deleted one, 404
+GET {{LeonidaScoutAPI_HostAddress}}/api/v1/discoveries/{{discoveryId}}
 Accept: application/json

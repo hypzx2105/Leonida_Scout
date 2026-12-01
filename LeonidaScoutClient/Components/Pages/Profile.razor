@@ -1,0 +1,99 @@
+@page "/players/{Username}"
+@inject LeonidaApi Api
+
+<PageTitle>@Username</PageTitle>
+
+<div class="page">
+    @if (_profile == null)
+    {
+        <p>@_message</p>
+    }
+    else
+    {
+        <p class="signature page-signature">Wanted in Leonida</p>
+        <h1 class="mb-1">@_profile.Username</h1>
+        <p class="wanted">@Stars.Show(_profile.WantedLevel)</p>
+
+        <div class="row g-4 mb-5">
+            <div class="col-6 col-md-3">
+                <div class="stat">
+                    <strong>@_profile.Badge</strong>
+                    <span>badge</span>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat">
+                    <strong>@_profile.PostCount</strong>
+                    <span>posts</span>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat">
+                    <strong>@_profile.StarsReceived</strong>
+                    <span>stars received</span>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat">
+                    <strong>@_profile.JoinedAt.ToString("MMM yyyy")</strong>
+                    <span>joined</span>
+                </div>
+            </div>
+        </div>
+
+        <h2 class="mb-4">Posts</h2>
+
+        @if (_discoveries.Count == 0)
+        {
+            <p class="text-secondary">No posts yet.</p>
+        }
+
+        <div class="row g-4">
+            @foreach (var discovery in _discoveries)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <DiscoveryCard Discovery="discovery" Colour="@GetColour(discovery.RegionSlug)" />
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public string Username { get; set; } = string.Empty;
+
+    private ProfileModel? _profile;
+    private List<DiscoveryModel> _discoveries = new List<DiscoveryModel>();
+    private List<RegionModel> _regions = new List<RegionModel>();
+    private string _message = "Loading...";
+
+    // runs again if you go from one profile to another
+    protected override async Task OnParametersSetAsync()
+    {
+        try
+        {
+            _profile = await Api.GetProfileAsync(Username);
+
+            if (_profile == null)
+            {
+                _message = "There is no player called " + Username + ".";
+                return;
+            }
+
+            _regions = await Api.GetRegionsAsync();
+            _discoveries = await Api.GetDiscoveriesAsync("-createdAt", "", Username);
+        }
+        catch (HttpRequestException)
+        {
+            _profile = null;
+            _message = "Couldn't reach the API, try again in a moment.";
+        }
+    }
+
+    private string GetColour(string regionSlug)
+    {
+        var region = _regions.FirstOrDefault(r => r.Slug == regionSlug);
+        return region?.Colour ?? "#F4EFE6";
+    }
+}

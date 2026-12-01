@@ -1,0 +1,55 @@
+@inject LeonidaApi Api
+
+<div class="postcard" style="--region: @Colour">
+    <a href="@DetailsUrl">
+        @if (Discovery.PhotoUrl != null)
+        {
+            <img src="@Api.GetPhotoUrl(Discovery.PhotoUrl)" alt="@Discovery.Title" />
+        }
+        else
+        {
+            <div class="greetings">
+                <span class="signature">Greetings from</span>
+                <strong>@Discovery.RegionName</strong>
+            </div>
+        }
+    </a>
+
+    <div class="postcard-body">
+        <div class="type">@Discovery.TypeName</div>
+
+        <h3><a href="@DetailsUrl">@Discovery.Title</a></h3>
+
+        <div>
+            <span class="stars">@Stars.Show(Discovery.AverageStars)</span>
+            @Discovery.RatingCount @(Discovery.RatingCount == 1 ? "rating" : "ratings")
+        </div>
+
+        @if (Discovery.Verified)
+        {
+            <div class="fw-bold">Verified</div>
+        }
+
+        <div class="small mt-1">by @Discovery.Author, @TimeAgo.Show(Discovery.CreatedAt)</div>
+        <div class="small">@Discovery.DoneCount @(Discovery.DoneCount == 1 ? "player has" : "players have") done it</div>
+
+        <div class="card-buttons">
+            <a class="button" href="@DetailsUrl">View</a>
+            <a class="button button-plain" href="@("/?discovery=" + Discovery.Id)">On the map</a>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public DiscoveryModel Discovery { get; set; } = null!;
+
+    // region colour from the API
+    [Parameter]
+    public string Colour { get; set; } = "#F4EFE6";
+
+    private string DetailsUrl
+    {
+        get { return "discoveries/" + Discovery.Id; }
+    }
+}

@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using LeonidaScoutAPI.DTOs;
 using LeonidaScoutAPI.Repositories;
+using LeonidaScoutAPI.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -18,12 +19,10 @@ public class UsersController : ControllerBase
     }
 
     /// <summary>
-    /// Get my account (needs token)
+    /// Get my account
     /// </summary>
     [HttpGet("me")]
     [Authorize]
-    [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status401Unauthorized)]
     public async Task<ActionResult<UserDto>> GetMe()
     {
         // user id is in the token
@@ -49,22 +48,18 @@ public class UsersController : ControllerBase
     /// Get a player's public profile
     /// </summary>
     [HttpGet("{username}")]
-    [ProducesResponseType(StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(ErrorDto), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ProfileDto>> GetProfile(string username)
     {
-        var user = await _userRepository.GetByUsernameAsync(username);
+        var profile = await _userRepository.GetProfileAsync(username);
 
-        if (user == null)
+        if (profile == null)
         {
             return NotFound(ErrorDto.Create(StatusCodes.Status404NotFound, $"No player called '{username}'."));
         }
 
-        return new ProfileDto
-        {
-            Username = user.Username,
-            Role = user.Role,
-            JoinedAt = user.CreatedAt
-        };
+        profile.WantedLevel = Reputation.GetWantedLevel(profile.StarsReceived);
+        profile.Badge = Reputation.GetBadge(profile.PostCount);
+
+        return profile;
     }
 }

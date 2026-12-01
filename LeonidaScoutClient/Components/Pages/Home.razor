@@ -1,0 +1,209 @@
+@page "/"
+@implements IDisposable
+@inject LeonidaApi Api
+@inject IJSRuntime JS
+
+<PageTitle>Leonida Scout</PageTitle>
+
+<div id="map" class="map"></div>
+
+@if (_regions.Count > 0)
+{
+    <div class="map-legend">
+        <strong>Discoveries by region</strong>
+
+        @foreach (var region in _regions)
+        {
+            <button @onclick="() => GoToRegionAsync(region)">
+                <span class="legend-colour" style="background: @region.Colour"></span>
+                <span class="flex-grow-1">@region.Name</span>
+                <span>@CountIn(region.Slug)</span>
+            </button>
+        }
+    </div>
+}
+
+@if (_message != "")
+{
+    <div class="map-message">@_message</div>
+}
+
+@if (_posting)
+{
+    <div class="post-panel">
+        <p class="signature page-signature">Found something?</p>
+        <h2>New discovery</h2>
+
+        <form @onsubmit="PostAsync">
+            <div class="mb-2">
+                <label class="form-label" for="title">Title</label>
+                <input id="title" class="form-control" @bind="_new.Title" @bind:event="oninput" />
+            </div>
+
+            <div class="mb-2">
+                <label class="form-label" for="description">Description</label>
+                <textarea id="description" class="form-control" rows="3" @bind="_new.Description" @bind:event="oninput"></textarea>
+            </div>
+
+            <div class="mb-2">
+                <label class="form-label" for="type">Type</label>
+                <select id="type" class="form-select" @bind="_new.Type">
+                    <option value="Secret">Secret</option>
+                    <option value="EasterEgg">Easter egg</option>
+                    <option value="Collectible">Collectible</option>
+                    <option value="Viewpoint">Viewpoint</option>
+                    <option value="Stunt">Stunt</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+
+            <div class="mb-2">
+                <label class="form-label" for="video">Video link</label>
+                <input id="video" class="form-control" placeholder="YouTube or Streamable, optional" @bind="_new.VideoUrl" @bind:event="oninput" />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="photo">Photo</label>
+                <InputFile id="photo" class="form-control" accept=".jpg,.jpeg,.png,.webp" OnChange="PhotoChosen" />
+            </div>
+
+            @if (_error != "")
+            {
+                <p class="error">@_error</p>
+            }
+
+            <button class="button" type="submit" disabled="@_busy">Post it</button>
+            <button class="button button-plain ms-2" type="button" @onclick="CancelAsync">Cancel</button>
+        </form>
+    </div>
+}
+
+@code {
+    // ?discovery=5 in the address opens the map on that discovery
+    [SupplyParameterFromQuery(Name = "discovery")]
+    public int? FocusId { get; set; }
+
+    private List<RegionModel> _regions = new List<RegionModel>();
+    private List<DiscoveryModel> _discoveries = new List<DiscoveryModel>();
+    private string _message = "";
+    private bool _posting;
+    private bool _busy;
+    private string _error = "";
+    private NewDiscoveryModel _new = new NewDiscoveryModel();
+    private IBrowserFile? _photo;
+    private DotNetObjectReference<Home>? _page;
+
+    // the map needs the div on the page first, so it starts after the first render
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+        {
+            return;
+        }
+
+        try
+        {
+            _regions = await Api.GetRegionsAsync();
+            var places = await Api.GetPlacesAsync();
+            _discoveries = await Api.GetMapDiscoveriesAsync();
+
+            // lets map.js call MapClicked on this page
+            _page = DotNetObjectReference.Create(this);
+            await JS.InvokeVoidAsync("leonidaMap.start", _regions, places, _discoveries, _page);
+
+            if (FocusId != null)
+            {
+                await JS.InvokeVoidAsync("leonidaMap.focus", FocusId);
+            }
+
+            if (Api.IsLoggedIn)
+            {
+                _message = "Click anywhere on the map to post a discovery.";
+            }
+        }
+        catch (HttpRequestException)
+        {
+            _message = "The map couldn't load. Check the API is running and the client has its key.";
+        }
+
+        StateHasChanged();
+    }
+
+    // based on the MS Learn docs for calling .NET from JavaScript
+    // https://learn.microsoft.com/en-us/aspnet/core/blazor/javascript-interoperability/call-dotnet-from-javascript
+    [JSInvokable]
+    public async Task MapClicked(double x, double y)
+    {
+        if (!Api.IsLoggedIn)
+        {
+            _message = "Log in to post a discovery.";
+            StateHasChanged();
+            return;
+        }
+
+        // clicking again only moves the spot, what you typed stays
+        if (!_posting)
+        {
+            _new = new NewDiscoveryModel();
+            _photo = null;
+            _error = "";
+            _posting = true;
+        }
+
+        _new.X = Math.Round(x);
+        _new.Y = Math.Round(y);
+
+        await JS.InvokeVoidAsync("leonidaMap.showNewMarker", _new.X, _new.Y);
+        StateHasChanged();
+    }
+
+    // https://learn.microsoft.com/en-us/aspnet/core/blazor/file-uploads
+    private void PhotoChosen(InputFileChangeEventArgs e)
+    {
+        _photo = e.File;
+    }
+
+    private async Task PostAsync()
+    {
+        if (_photo != null && _photo.Size > LeonidaApi.MaxPhotoBytes)
+        {
+            _error = "The photo has to be under 5MB.";
+            return;
+        }
+
+        _busy = true;
+        _error = await Api.PostDiscoveryAsync(_new, _photo) ?? "";
+        _busy = false;
+
+        if (_error == "")
+        {
+            _posting = false;
+            await JS.InvokeVoidAsync("leonidaMap.clearNewMarker");
+
+            // load the markers again so the new one shows up
+            _discoveries = await Api.GetMapDiscoveriesAsync();
+            await JS.InvokeVoidAsync("leonidaMap.showDiscoveries", _discoveries);
+        }
+    }
+
+    private async Task CancelAsync()
+    {
+        _posting = false;
+        await JS.InvokeVoidAsync("leonidaMap.clearNewMarker");
+    }
+
+    private async Task GoToRegionAsync(RegionModel region)
+    {
+        await JS.InvokeVoidAsync("leonidaMap.goTo", region.CentreX, region.CentreY);
+    }
+
+    private int CountIn(string regionSlug)
+    {
+        return _discoveries.Count(d => d.RegionSlug == regionSlug);
+    }
+
+    public void Dispose()
+    {
+        _page?.Dispose();
+    }
+}

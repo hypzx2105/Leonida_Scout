@@ -1,0 +1,61 @@
+@inherits LayoutComponentBase
+@inject LeonidaApi Api
+@inject NavigationManager Navigation
+
+<header class="top-bar">
+    <div class="top-left">
+        <a class="logo" href="">Leonida Scout</a>
+
+        <nav>
+            <NavLink href="" Match="NavLinkMatch.All">Map</NavLink>
+            <NavLink href="feed">Community</NavLink>
+
+            @if (Api.IsLoggedIn)
+            {
+                <NavLink href="progress">Progress</NavLink>
+                <NavLink href="@("players/" + Api.Username)">My profile</NavLink>
+            }
+        </nav>
+    </div>
+
+    <div class="top-right">
+        @if (Api.IsLoggedIn)
+        {
+            <a class="user-link" href="@("players/" + Api.Username)">@Api.Username</a>
+            <button class="log-out" @onclick="LogOutAsync">Log out</button>
+        }
+        else
+        {
+            <a class="button" href="login">Log in</a>
+        }
+    </div>
+</header>
+
+<main>
+    @if (_ready)
+    {
+        @Body
+    }
+</main>
+
+@code {
+    private bool _ready;
+
+    // checks the browser for a saved login before the page shows, it needs JS so it runs after the first render
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await Api.RestoreLoginAsync();
+            _ready = true;
+            StateHasChanged();
+        }
+    }
+
+    // reloading the page gives a new LeonidaApi with no token, so that logs you out
+    private async Task LogOutAsync()
+    {
+        await Api.LogOutAsync();
+        Navigation.NavigateTo("", forceLoad: true);
+    }
+}
