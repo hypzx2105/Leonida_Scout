@@ -2,11 +2,15 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using LeonidaScoutClient.Models;
+using Microsoft.AspNetCore.Components.Forms;
 
 namespace LeonidaScoutClient.Services;
 
 public class LeonidaApi
 {
+    // same limit as the API
+    public const long MaxPhotoBytes = 5 * 1024 * 1024;
+
     private readonly HttpClient _http;
 
     public LeonidaApi(HttpClient http, IConfiguration configuration)
@@ -57,13 +61,18 @@ public class LeonidaApi
         return places;
     }
 
-    public async Task<List<DiscoveryModel>> GetDiscoveriesAsync(string sort, string region = "")
+    public async Task<List<DiscoveryModel>> GetDiscoveriesAsync(string sort, string region = "", string author = "")
     {
         var url = "discoveries?limit=50&sort=" + sort;
 
         if (region != "")
         {
             url += "&region=" + region;
+        }
+
+        if (author != "")
+        {
+            url += "&author=" + author;
         }
 
         var feed = await _http.GetFromJsonAsync<PagedResult<DiscoveryModel>>(url);
@@ -80,6 +89,28 @@ public class LeonidaApi
         }
 
         return await response.Content.ReadFromJsonAsync<DiscoveryModel>();
+    }
+
+    public async Task<ProfileModel?> GetProfileAsync(string username)
+    {
+        var response = await _http.GetAsync("users/" + username);
+
+        if (!response.IsSuccessStatusCode)
+        {
+            return null;
+        }
+
+        return await response.Content.ReadFromJsonAsync<ProfileModel>();
+    }
+
+    public async Task<List<RegionProgressModel>> GetProgressAsync()
+    {
+        return await _http.GetFromJsonAsync<List<RegionProgressModel>>("users/me/progress") ?? new List<RegionProgressModel>();
+    }
+
+    public async Task<List<DiscoveryModel>> GetNotDoneAsync(string regionSlug)
+    {
+        return await _http.GetFromJsonAsync<List<DiscoveryModel>>("users/me/progress/" + regionSlug) ?? new List<DiscoveryModel>();
     }
 
     // local photos come back as a path like /uploads/photo.jpg so they need the API address in front, Azure ones are full links
@@ -99,6 +130,33 @@ public class LeonidaApi
     {
         var response = await _http.PostAsJsonAsync("auth/register", new { username, email, password });
         return await SaveLoginAsync(response);
+    }
+
+    // posts the discovery first, then the photo goes up with the id the API gave it
+    public async Task<string?> PostDiscoveryAsync(NewDiscoveryModel discovery, IBrowserFile? photo)
+    {
+        var response = await _http.PostAsJsonAsync("discoveries", discovery);
+
+        if (!response.IsSuccessStatusCode)
+        {
+            return await GetErrorAsync(response);
+        }
+
+        if (photo == null)
+        {
+            return null;
+        }
+
+        var created = await response.Content.ReadFromJsonAsync<DiscoveryModel>();
+
+        // sent as a form file called photo, same as in Postman
+        using var content = new MultipartFormDataContent();
+        var file = new StreamContent(photo.OpenReadStream(MaxPhotoBytes));
+        file.Headers.ContentType = new MediaTypeHeaderValue(photo.ContentType);
+        content.Add(file, "photo", photo.Name);
+
+        var photoResponse = await _http.PostAsync("discoveries/" + created!.Id + "/photo", content);
+        return await CheckAsync(photoResponse);
     }
 
     public async Task<string?> RateAsync(int id, int stars)
@@ -128,8 +186,8 @@ public class LeonidaApi
     // a discovery doesn't say if I did it, but the API can list the ones I haven't done in its region
     public async Task<bool> IsDoneAsync(DiscoveryModel discovery)
     {
-        var notDone = await _http.GetFromJsonAsync<List<DiscoveryModel>>("users/me/progress/" + discovery.RegionSlug);
-        return notDone != null && !notDone.Any(d => d.Id == discovery.Id);
+        var notDone = await GetNotDoneAsync(discovery.RegionSlug);
+        return !notDone.Any(d => d.Id == discovery.Id);
     }
 
     private async Task<string?> SaveLoginAsync(HttpResponseMessage response)
