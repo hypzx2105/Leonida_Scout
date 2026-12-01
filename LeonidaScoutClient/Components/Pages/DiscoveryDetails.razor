@@ -33,7 +33,7 @@
                 <p>@_discovery.Description</p>
 
                 <p class="small text-secondary">
-                    Posted by @_discovery.Author on @_discovery.CreatedAt.ToString("d MMM yyyy")
+                    Posted by <a href="@("players/" + _discovery.Author)">@_discovery.Author</a> on @_discovery.CreatedAt.ToString("d MMM yyyy")
                 </p>
 
                 @if (!string.IsNullOrEmpty(_discovery.VideoUrl))

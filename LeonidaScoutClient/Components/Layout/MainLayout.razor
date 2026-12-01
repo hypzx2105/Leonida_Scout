@@ -11,6 +11,8 @@
 
         @if (Api.IsLoggedIn)
         {
+            <NavLink href="progress">Progress</NavLink>
+            <NavLink href="@("players/" + Api.Username)">@Api.Username</NavLink>
             <button @onclick="LogOut">Log out</button>
         }
         else
