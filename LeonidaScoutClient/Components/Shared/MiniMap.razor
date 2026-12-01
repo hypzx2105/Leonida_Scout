@@ -1,0 +1,23 @@
+@inject IJSRuntime JS
+
+<div id="mini-map" class="mini-map"></div>
+
+@code {
+    [Parameter]
+    public double X { get; set; }
+
+    [Parameter]
+    public double Y { get; set; }
+
+    [Parameter]
+    public string Colour { get; set; } = "#F4EFE6";
+
+    // its own component so Leaflet only starts once this div is really on the page
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await JS.InvokeVoidAsync("leonidaMap.showMini", X, Y, Colour);
+        }
+    }
+}

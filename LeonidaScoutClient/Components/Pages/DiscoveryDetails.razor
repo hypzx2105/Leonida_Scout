@@ -24,6 +24,12 @@
                         <strong>@_discovery.RegionName</strong>
                     </div>
                 }
+
+                @if (!string.IsNullOrEmpty(_discovery.VideoUrl))
+                {
+                    <iframe class="video mt-4" src="@VideoEmbed.GetUrl(_discovery.VideoUrl)" title="Video of @_discovery.Title"
+                            referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                }
             </div>
 
             <div class="col-md-6">
@@ -36,67 +42,74 @@
                     Posted by <a href="@("players/" + _discovery.Author)">@_discovery.Author</a> on @_discovery.CreatedAt.ToString("d MMM yyyy")
                 </p>
 
-                @if (!string.IsNullOrEmpty(_discovery.VideoUrl))
-                {
-                    <p><a href="@_discovery.VideoUrl" target="_blank">Watch the video</a></p>
-                }
+                @* rating, done and delete all in one box so it is easy to see *@
+                <div class="rating-box">
+                    <div>
+                        <span class="rating-big">@_discovery.AverageStars.ToString("0.0")</span>
+                        <span class="stars">@Stars.Show(_discovery.AverageStars)</span>
+                        from @_discovery.RatingCount @(_discovery.RatingCount == 1 ? "rating" : "ratings")
+                    </div>
 
-                <p class="mb-1">
-                    <span class="stars">@Stars.Show(_discovery.AverageStars)</span>
-                    @_discovery.AverageStars.ToString("0.0") from @_discovery.RatingCount
-                    @(_discovery.RatingCount == 1 ? "rating" : "ratings")
-                </p>
-
-                @if (_discovery.Verified)
-                {
-                    <p class="mb-1 fw-bold">Verified by the community</p>
-                }
-
-                <p>@_discovery.DoneCount @(_discovery.DoneCount == 1 ? "player has" : "players have") done it</p>
-
-                @if (!Api.IsLoggedIn)
-                {
-                    <p><a href="login">Log in</a> to rate it or mark it as done.</p>
-                }
-                else
-                {
-                    @* the API doesn't let you rate your own post *@
-                    @if (_discovery.Author != Api.Username)
+                    @if (_discovery.Verified)
                     {
-                        <div class="mb-3">
-                            <span class="fw-bold me-2">Rate it</span>
-                            @for (var i = 1; i <= 5; i++)
-                            {
-                                // copy i so each button keeps its own number
-                                var stars = i;
-                                <button class="star-button" @onclick="() => RateAsync(stars)">
-                                    @(stars <= _myStars ? "★" : "☆")
-                                </button>
-                            }
-                        </div>
+                        <div class="fw-bold">Verified by the community</div>
                     }
 
-                    <button class="button" @onclick="ToggleDoneAsync">
-                        @(_done ? "Mark as not done" : "Mark as done")
-                    </button>
+                    <div class="mb-3">@_discovery.DoneCount @(_discovery.DoneCount == 1 ? "player has" : "players have") done it</div>
 
-                    @if (_discovery.Author == Api.Username || Api.IsAdmin)
+                    @if (!Api.IsLoggedIn)
                     {
-                        @if (_confirmDelete)
+                        <p class="mb-2">Log in to rate it and mark it as done.</p>
+                        <a class="button" href="login">Log in</a>
+                    }
+                    else
+                    {
+                        @* the API doesn't let you rate your own post *@
+                        @if (_discovery.Author != Api.Username)
                         {
-                            <button class="button button-delete ms-2" @onclick="DeleteAsync">Yes, delete it</button>
+                            <div class="rating-label">Your rating</div>
+                            <div class="rate-buttons">
+                                @for (var i = 1; i <= 5; i++)
+                                {
+                                    // copy i so each button keeps its own number
+                                    var stars = i;
+                                    <button @onclick="() => RateAsync(stars)">@(stars <= _myStars ? "★" : "☆")</button>
+                                }
+                            </div>
+                            <p class="small mt-2">Click a star to rate. Verified means 3 or more ratings with an average of 4 or more.</p>
                         }
                         else
                         {
-                            <button class="button button-plain ms-2" @onclick="() => _confirmDelete = true">Delete</button>
+                            <p class="small">This is your post, other players can rate it.</p>
+                        }
+
+                        <button class="button" @onclick="ToggleDoneAsync">
+                            @(_done ? "Mark as not done" : "Mark as done")
+                        </button>
+
+                        @if (_discovery.Author == Api.Username || Api.IsAdmin)
+                        {
+                            @if (_confirmDelete)
+                            {
+                                <button class="button button-delete ms-2" @onclick="DeleteAsync">Yes, delete it</button>
+                            }
+                            else
+                            {
+                                <button class="button button-plain ms-2" @onclick="() => _confirmDelete = true">Delete</button>
+                            }
+                        }
+
+                        @if (_error != "")
+                        {
+                            <p class="error mt-3 mb-0">@_error</p>
                         }
                     }
+                </div>
 
-                    @if (_error != "")
-                    {
-                        <p class="error mt-3">@_error</p>
-                    }
-                }
+                <div class="map-box mt-4">
+                    <MiniMap X="_discovery.X" Y="_discovery.Y" Colour="@_colour" />
+                    <a href="@("/?discovery=" + _discovery.Id)">Open on the map</a>
+                </div>
             </div>
         </div>
     }
@@ -116,25 +129,34 @@
 
     protected override async Task OnInitializedAsync()
     {
-        _discovery = await Api.GetDiscoveryAsync(Id);
-
-        if (_discovery == null)
+        // if the API is down or busy the page shows a message instead of breaking
+        try
         {
-            _message = "This discovery doesn't exist.";
-            return;
+            _discovery = await Api.GetDiscoveryAsync(Id);
+
+            if (_discovery == null)
+            {
+                _message = "This discovery doesn't exist.";
+                return;
+            }
+
+            var regions = await Api.GetRegionsAsync();
+            var region = regions.FirstOrDefault(r => r.Slug == _discovery.RegionSlug);
+
+            if (region != null)
+            {
+                _colour = region.Colour;
+            }
+
+            if (Api.IsLoggedIn)
+            {
+                _done = await Api.IsDoneAsync(_discovery);
+            }
         }
-
-        var regions = await Api.GetRegionsAsync();
-        var region = regions.FirstOrDefault(r => r.Slug == _discovery.RegionSlug);
-
-        if (region != null)
+        catch (HttpRequestException)
         {
-            _colour = region.Colour;
-        }
-
-        if (Api.IsLoggedIn)
-        {
-            _done = await Api.IsDoneAsync(_discovery);
+            _discovery = null;
+            _message = "Couldn't reach the API, try again in a moment.";
         }
     }
 
