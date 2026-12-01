@@ -9,7 +9,12 @@
 }
 
 body {
+    font-family: Arial, Helvetica, sans-serif;
     background: var(--leonida-dark);
+}
+
+h1, h2, h3, .logo {
+    font-family: "Arial Black", Arial, sans-serif;
 }
 
 a {
@@ -39,7 +44,7 @@ a:hover {
     justify-content: space-between;
     padding: 0 1.5rem;
     background: var(--leonida-dark);
-    border-bottom: 3px solid var(--leonida-light);
+    border-bottom: 1px solid var(--leonida-light);
 }
 
 .logo, .logo:hover {
@@ -66,14 +71,37 @@ a:hover {
     border-bottom-color: var(--leonida-salmon);
 }
 
-/* log out is a button but looks like the links */
-.top-bar nav button {
+/* logo and links on the left, the player on the right */
+.top-left, .top-right {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+}
+
+.top-right {
+    gap: 1rem;
+}
+
+.top-bar .button {
+    padding: 0.2rem 0.9rem;
+}
+
+.user-link, .user-link:hover {
+    padding: 0.2rem 0.7rem;
+    font-weight: 700;
+    color: var(--leonida-dark);
+    text-decoration: none;
+    background: var(--leonida-purple);
+    border: 3px solid var(--leonida-light);
+}
+
+/* log out is a button but looks like a link */
+.log-out {
     padding: 0;
     font-weight: 600;
     color: var(--leonida-light);
     background: none;
     border: none;
-    border-bottom: 3px solid transparent;
 }
 
 .map {
@@ -124,6 +152,15 @@ a:hover {
     color: var(--leonida-dark);
 }
 
+.map-popup img {
+    display: block;
+    width: 220px;
+    height: 130px;
+    margin-bottom: 0.4rem;
+    object-fit: cover;
+    border: 2px solid var(--leonida-dark);
+}
+
 .leaflet-control-attribution {
     color: var(--leonida-light) !important;
     background: rgba(18, 14, 30, 0.8) !important;
@@ -155,6 +192,42 @@ a:hover {
     background: var(--leonida-panel);
     border: 3px solid var(--leonida-light);
     box-shadow: 4px 4px 0 var(--leonida-purple);
+}
+
+/* list of regions on the map page */
+.map-legend {
+    position: fixed;
+    top: 80px;
+    left: 16px;
+    z-index: 1100;
+    width: 230px;
+    padding: 0.75rem;
+    background: var(--leonida-panel);
+    border: 3px solid var(--leonida-light);
+    box-shadow: 4px 4px 0 var(--leonida-purple);
+}
+
+.map-legend button {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.25rem 0;
+    color: var(--leonida-light);
+    text-align: left;
+    background: none;
+    border: none;
+}
+
+.map-legend button:hover {
+    color: var(--leonida-sunrise);
+}
+
+.legend-colour {
+    width: 12px;
+    height: 12px;
+    transform: rotate(45deg);
+    border: 2px solid var(--leonida-dark);
 }
 
 .page {
@@ -195,22 +268,17 @@ h2 {
 
 /* community cards look like postcards, each one in the colour of its region */
 .postcard {
-    display: block;
+    display: flex;
+    flex-direction: column;
     height: 100%;
     color: var(--leonida-dark);
-    text-decoration: none;
     background: var(--region);
     border: 3px solid var(--leonida-light);
-    box-shadow: 6px 6px 0 var(--leonida-purple);
-}
-
-.postcard:hover {
-    color: var(--leonida-dark);
-    transform: translate(-2px, -2px);
-    box-shadow: 8px 8px 0 var(--leonida-purple);
+    box-shadow: 6px 6px 0 var(--region);
 }
 
 .postcard img, .postcard .greetings {
+    display: flex;
     width: 100%;
     height: 170px;
     object-fit: cover;
@@ -241,6 +309,9 @@ h2 {
 }
 
 .postcard-body {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
     padding: 0.9rem;
 }
 
@@ -248,6 +319,38 @@ h2 {
     margin: 0.2rem 0 0.4rem;
     font-size: 1.15rem;
     font-weight: 800;
+}
+
+.postcard-body h3 a {
+    color: var(--leonida-dark);
+    text-decoration: none;
+}
+
+/* buttons stay at the bottom so the cards in a row line up */
+.card-buttons {
+    display: flex;
+    gap: 0.6rem;
+    margin-top: auto;
+    padding-top: 0.9rem;
+}
+
+.postcard .button {
+    padding: 0.25rem 0.8rem;
+    font-size: 0.9rem;
+    color: var(--leonida-light);
+    background: var(--leonida-dark);
+    border-color: var(--leonida-dark);
+    box-shadow: none;
+}
+
+.postcard .button:hover {
+    color: var(--leonida-light);
+    box-shadow: 3px 3px 0 var(--leonida-light);
+}
+
+.postcard .button-plain, .postcard .button-plain:hover {
+    color: var(--leonida-dark);
+    background: transparent;
 }
 
 .type {
@@ -272,6 +375,36 @@ h2 {
     font-size: 2.6rem;
 }
 
+.video {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 3px solid var(--leonida-light);
+    box-shadow: 6px 6px 0 var(--leonida-purple);
+}
+
+/* small map under the discovery */
+.map-box {
+    padding: 0.5rem;
+    background: var(--leonida-light);
+    box-shadow: 6px 6px 0 var(--leonida-purple);
+}
+
+.mini-map {
+    height: 200px;
+}
+
+.mini-map .leaflet-control-attribution {
+    font-size: 9px;
+}
+
+.map-box a {
+    display: block;
+    padding-top: 0.5rem;
+    font-weight: 700;
+    color: var(--leonida-dark);
+}
+
 .region-line {
     font-weight: 700;
     text-transform: uppercase;
@@ -282,11 +415,36 @@ h2 {
     color: var(--leonida-salmon);
 }
 
-.star-button {
-    padding: 0 0.1rem;
-    font-size: 1.8rem;
+/* rating and done box on the discovery page */
+.rating-box {
+    padding: 1.25rem;
+    background: var(--leonida-panel);
+    border: 3px solid var(--leonida-light);
+}
+
+.rating-big {
+    margin-right: 0.4rem;
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: var(--leonida-sunrise);
+}
+
+.rating-label {
+    margin-bottom: 0.4rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.rating-box .stars {
+    color: var(--leonida-sunrise);
+}
+
+.rate-buttons button {
+    padding: 0 0.15rem;
+    font-size: 2rem;
     line-height: 1;
-    color: var(--leonida-salmon);
+    color: var(--leonida-sunrise);
     background: none;
     border: none;
 }
@@ -406,6 +564,18 @@ h2 {
 
 .stat span {
     opacity: 0.7;
+}
+
+/* what's left in a region on the progress page */
+.left-item {
+    display: block;
+    padding: 0.4rem 0;
+    color: var(--leonida-light);
+    border-bottom: 1px solid rgba(244, 239, 230, 0.2);
+}
+
+.left-item:hover {
+    color: var(--region);
 }
 
 #blazor-error-ui {
