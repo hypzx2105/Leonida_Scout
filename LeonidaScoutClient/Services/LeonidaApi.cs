@@ -1,8 +1,10 @@
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
+using System.Security.Cryptography;
 using LeonidaScoutClient.Models;
 using Microsoft.AspNetCore.Components.Forms;
+using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
 
 namespace LeonidaScoutClient.Services;
 
@@ -12,10 +14,12 @@ public class LeonidaApi
     public const long MaxPhotoBytes = 5 * 1024 * 1024;
 
     private readonly HttpClient _http;
+    private readonly ProtectedSessionStorage _storage;
 
-    public LeonidaApi(HttpClient http, IConfiguration configuration)
+    public LeonidaApi(HttpClient http, IConfiguration configuration, ProtectedSessionStorage storage)
     {
         _http = http;
+        _storage = storage;
 
         // the client has its own API key so the map works without logging in
         var apiKey = configuration["Api:Key"];
@@ -77,6 +81,22 @@ public class LeonidaApi
 
         var feed = await _http.GetFromJsonAsync<PagedResult<DiscoveryModel>>(url);
         return feed?.Items ?? new List<DiscoveryModel>();
+    }
+
+    // map.js builds the popups itself so it needs the full photo links
+    public async Task<List<DiscoveryModel>> GetMapDiscoveriesAsync()
+    {
+        var discoveries = await GetDiscoveriesAsync("-createdAt");
+
+        foreach (var discovery in discoveries)
+        {
+            if (discovery.PhotoUrl != null)
+            {
+                discovery.PhotoUrl = GetPhotoUrl(discovery.PhotoUrl);
+            }
+        }
+
+        return discoveries;
     }
 
     public async Task<DiscoveryModel?> GetDiscoveryAsync(int id)
@@ -190,6 +210,30 @@ public class LeonidaApi
         return !notDone.Any(d => d.Id == discovery.Id);
     }
 
+    // the login is also saved in the browser for this tab so a refresh doesn't log you out, ASP.NET encrypts it
+    // https://learn.microsoft.com/en-us/aspnet/core/blazor/state-management/protected-browser-storage
+    public async Task RestoreLoginAsync()
+    {
+        try
+        {
+            var saved = await _storage.GetAsync<AuthResponse>("login");
+
+            if (saved.Success && saved.Value != null && saved.Value.ExpiresAt > DateTime.UtcNow)
+            {
+                UseLogin(saved.Value);
+            }
+        }
+        catch (CryptographicException)
+        {
+            // it can't be read if the keys changed, so you just log in again
+        }
+    }
+
+    public async Task LogOutAsync()
+    {
+        await _storage.DeleteAsync("login");
+    }
+
     private async Task<string?> SaveLoginAsync(HttpResponseMessage response)
     {
         if (!response.IsSuccessStatusCode)
@@ -198,12 +242,18 @@ public class LeonidaApi
         }
 
         var login = await response.Content.ReadFromJsonAsync<AuthResponse>();
-        Username = login!.Username;
+        UseLogin(login!);
+        await _storage.SetAsync("login", login!);
+        return null;
+    }
+
+    private void UseLogin(AuthResponse login)
+    {
+        Username = login.Username;
         Role = login.Role;
 
         // every request after this one sends the token
         _http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", login.Token);
-        return null;
     }
 
     private static async Task<string?> CheckAsync(HttpResponseMessage response)

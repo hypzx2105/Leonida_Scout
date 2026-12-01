@@ -7,6 +7,22 @@
 
 <div id="map" class="map"></div>
 
+@if (_regions.Count > 0)
+{
+    <div class="map-legend">
+        <strong>Discoveries by region</strong>
+
+        @foreach (var region in _regions)
+        {
+            <button @onclick="() => GoToRegionAsync(region)">
+                <span class="legend-colour" style="background: @region.Colour"></span>
+                <span class="flex-grow-1">@region.Name</span>
+                <span>@CountIn(region.Slug)</span>
+            </button>
+        }
+    </div>
+}
+
 @if (_message != "")
 {
     <div class="map-message">@_message</div>
@@ -63,6 +79,12 @@
 }
 
 @code {
+    // ?discovery=5 in the address opens the map on that discovery
+    [SupplyParameterFromQuery(Name = "discovery")]
+    public int? FocusId { get; set; }
+
+    private List<RegionModel> _regions = new List<RegionModel>();
+    private List<DiscoveryModel> _discoveries = new List<DiscoveryModel>();
     private string _message = "";
     private bool _posting;
     private bool _busy;
@@ -81,27 +103,34 @@
 
         try
         {
-            var regions = await Api.GetRegionsAsync();
+            _regions = await Api.GetRegionsAsync();
             var places = await Api.GetPlacesAsync();
-            var discoveries = await Api.GetDiscoveriesAsync("-createdAt");
+            _discoveries = await Api.GetMapDiscoveriesAsync();
 
             // lets map.js call MapClicked on this page
             _page = DotNetObjectReference.Create(this);
-            await JS.InvokeVoidAsync("leonidaMap.start", regions, places, discoveries, _page);
+            await JS.InvokeVoidAsync("leonidaMap.start", _regions, places, _discoveries, _page);
+
+            if (FocusId != null)
+            {
+                await JS.InvokeVoidAsync("leonidaMap.focus", FocusId);
+            }
 
             if (Api.IsLoggedIn)
             {
                 _message = "Click anywhere on the map to post a discovery.";
-                StateHasChanged();
             }
         }
         catch (HttpRequestException)
         {
             _message = "The map couldn't load. Check the API is running and the client has its key.";
-            StateHasChanged();
         }
+
+        StateHasChanged();
     }
 
+    // based on the MS Learn docs for calling .NET from JavaScript
+    // https://learn.microsoft.com/en-us/aspnet/core/blazor/javascript-interoperability/call-dotnet-from-javascript
     [JSInvokable]
     public async Task MapClicked(double x, double y)
     {
@@ -128,6 +157,7 @@
         StateHasChanged();
     }
 
+    // https://learn.microsoft.com/en-us/aspnet/core/blazor/file-uploads
     private void PhotoChosen(InputFileChangeEventArgs e)
     {
         _photo = e.File;
@@ -151,8 +181,8 @@
             await JS.InvokeVoidAsync("leonidaMap.clearNewMarker");
 
             // load the markers again so the new one shows up
-            var discoveries = await Api.GetDiscoveriesAsync("-createdAt");
-            await JS.InvokeVoidAsync("leonidaMap.showDiscoveries", discoveries);
+            _discoveries = await Api.GetMapDiscoveriesAsync();
+            await JS.InvokeVoidAsync("leonidaMap.showDiscoveries", _discoveries);
         }
     }
 
@@ -160,6 +190,16 @@
     {
         _posting = false;
         await JS.InvokeVoidAsync("leonidaMap.clearNewMarker");
+    }
+
+    private async Task GoToRegionAsync(RegionModel region)
+    {
+        await JS.InvokeVoidAsync("leonidaMap.goTo", region.CentreX, region.CentreY);
+    }
+
+    private int CountIn(string regionSlug)
+    {
+        return _discoveries.Count(d => d.RegionSlug == regionSlug);
     }
 
     public void Dispose()
