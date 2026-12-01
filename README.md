@@ -193,3 +193,12 @@ The video links are the official GTA VI trailers on the Rockstar Games YouTube c
 - Leaflet docs: https://leafletjs.com/reference.html
 - Azure App Service zip deploy: https://learn.microsoft.com/azure/app-service/deploy-zip
 - Azure Blob Storage with .NET: https://learn.microsoft.com/azure/storage/blobs/storage-quickstart-blobs-dotnet
+- JWT bearer authentication: https://learn.microsoft.com/en-us/aspnet/core/security/authentication/configure-jwt-bearer-authentication
+- Custom authentication handler for the API keys: https://learn.microsoft.com/en-us/aspnet/core/security/authentication/
+- Rate limiting: https://learn.microsoft.com/en-us/aspnet/core/performance/rate-limit
+- Integration tests with WebApplicationFactory: https://learn.microsoft.com/en-us/aspnet/core/test/integration-tests
+- Blazor, calling JavaScript from .NET: https://learn.microsoft.com/en-us/aspnet/core/blazor/javascript-interoperability/call-javascript-from-dotnet
+- Blazor file uploads: https://learn.microsoft.com/en-us/aspnet/core/blazor/file-uploads
+- Blazor protected browser storage: https://learn.microsoft.com/en-us/aspnet/core/blazor/state-management/protected-browser-storage
+- Leaflet tutorial for maps that aren't of the real world: https://leafletjs.com/examples/crs-simple/crs-simple.html
+- YouTube embedded player: https://developers.google.com/youtube/player_parameters
