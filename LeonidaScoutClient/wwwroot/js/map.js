@@ -2,8 +2,10 @@
 window.leonidaMap = {
     map: null,
     discoveryLayer: null,
+    newMarker: null,
 
-    start: function (regions, places, discoveries) {
+    // page is the Blazor page, map clicks get sent to its MapClicked method
+    start: function (regions, places, discoveries, page) {
         if (this.map) {
             this.map.remove();
         }
@@ -45,6 +47,10 @@ window.leonidaMap = {
 
         this.discoveryLayer = L.layerGroup().addTo(this.map);
         this.showDiscoveries(discoveries);
+
+        this.map.on("click", e => {
+            page.invokeMethodAsync("MapClicked", e.latlng.lng, e.latlng.lat);
+        });
     },
 
     showDiscoveries: function (discoveries) {
@@ -64,6 +70,21 @@ window.leonidaMap = {
                 icon: diamond("discovery-marker", "#FF7A8A")
             }).bindPopup(popup).addTo(this.discoveryLayer);
         });
+    },
+
+    // orange diamond where the new post is going
+    showNewMarker: function (x, y) {
+        this.clearNewMarker();
+        this.newMarker = L.marker([y, x], {
+            icon: diamond("discovery-marker", "#FF9F43")
+        }).addTo(this.map);
+    },
+
+    clearNewMarker: function () {
+        if (this.newMarker) {
+            this.newMarker.remove();
+            this.newMarker = null;
+        }
     }
 };
 
