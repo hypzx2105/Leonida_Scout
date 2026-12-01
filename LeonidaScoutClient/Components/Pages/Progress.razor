@@ -1,0 +1,79 @@
+@page "/progress"
+@inject LeonidaApi Api
+
+<PageTitle>My progress</PageTitle>
+
+<div class="page">
+    <p class="signature page-signature">Postcards collected</p>
+    <h1>My progress</h1>
+
+    @if (!Api.IsLoggedIn)
+    {
+        <p><a href="login">Log in</a> to see how much of Leonida you've done.</p>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var region in _progress)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="progress-card" style="--region: @GetColour(region.RegionSlug)">
+                        <h3>@region.RegionName</h3>
+
+                        <div class="bar">
+                            <div class="bar-fill" style="width: @(region.Percent)%"></div>
+                        </div>
+
+                        <p class="mt-2">@region.Done of @region.Total done, @(region.Percent)%</p>
+
+                        @if (region.Done < region.Total)
+                        {
+                            <button class="button button-plain" @onclick="() => ShowLeftAsync(region.RegionSlug)">What's left</button>
+                        }
+
+                        @if (_openRegion == region.RegionSlug)
+                        {
+                            <ul class="mt-3 mb-0">
+                                @foreach (var discovery in _left)
+                                {
+                                    <li><a href="@("discoveries/" + discovery.Id)">@discovery.Title</a></li>
+                                }
+                            </ul>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private List<RegionProgressModel> _progress = new List<RegionProgressModel>();
+    private List<RegionModel> _regions = new List<RegionModel>();
+    private List<DiscoveryModel> _left = new List<DiscoveryModel>();
+    private string _openRegion = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Api.IsLoggedIn)
+        {
+            return;
+        }
+
+        _regions = await Api.GetRegionsAsync();
+        _progress = await Api.GetProgressAsync();
+    }
+
+    // the discoveries I haven't done yet in that region
+    private async Task ShowLeftAsync(string regionSlug)
+    {
+        _left = await Api.GetNotDoneAsync(regionSlug);
+        _openRegion = regionSlug;
+    }
+
+    private string GetColour(string regionSlug)
+    {
+        var region = _regions.FirstOrDefault(r => r.Slug == regionSlug);
+        return region?.Colour ?? "#F4EFE6";
+    }
+}
