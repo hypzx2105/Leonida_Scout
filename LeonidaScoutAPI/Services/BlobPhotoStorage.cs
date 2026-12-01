@@ -4,6 +4,8 @@ using Azure.Storage.Blobs.Models;
 namespace LeonidaScoutAPI.Services;
 
 // saves the photos in the photos container of my Azure storage account
+// based on the Azure Blob Storage quickstart for .NET
+// https://learn.microsoft.com/en-us/azure/storage/blobs/storage-quickstart-blobs-dotnet
 public class BlobPhotoStorage : IPhotoStorage
 {
     private readonly BlobContainerClient _container;

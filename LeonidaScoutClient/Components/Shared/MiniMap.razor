@@ -13,6 +13,7 @@
     public string Colour { get; set; } = "#F4EFE6";
 
     // its own component so Leaflet only starts once this div is really on the page
+    // https://learn.microsoft.com/en-us/aspnet/core/blazor/javascript-interoperability/call-javascript-from-dotnet
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)

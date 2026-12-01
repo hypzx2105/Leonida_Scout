@@ -5,6 +5,7 @@ namespace LeonidaScoutClient.Services;
 public static class VideoEmbed
 {
     // the API only allows YouTube and Streamable, this gives the player link for an iframe
+    // https://developers.google.com/youtube/player_parameters
     public static string GetUrl(string videoUrl)
     {
         var uri = new Uri(videoUrl);

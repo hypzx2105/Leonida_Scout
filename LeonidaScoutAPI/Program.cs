@@ -135,6 +135,7 @@ public class Program
         });
 
         // max 100 requests a minute for each API key, or for each IP if there is no key
+        // https://learn.microsoft.com/en-us/aspnet/core/performance/rate-limit
         var permitLimit = builder.Configuration.GetValue("RateLimit:PermitLimit", 100);
         builder.Services.AddRateLimiter(options =>
         {
